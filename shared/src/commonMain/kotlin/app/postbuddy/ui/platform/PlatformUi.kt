@@ -40,6 +40,9 @@ interface PlatformUi {
 
     val sharing: PostSharing
 
+    /** Gibt es die Einstellung "nur beim Laden" (Android)? */
+    val supportsChargingOnly: Boolean get() = false
+
     /** Versionsname der App (Einstellungen). */
     val appVersion: String
 }

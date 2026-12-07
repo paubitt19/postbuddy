@@ -201,7 +201,7 @@
     <string name="events_title">Ereignisse</string>
     <string name="event_new">Neues Ereignis</string>
     <string name="event_onboarding_title">Dein erstes Ereignis</string>
-    <string name="event_onboarding_body">Lege für jedes Ereignis (Geburtstag, Ausflug, Urlaub …) einen Ordner mit allen Fotos an und wähle ihn hier aus. PostBuddy analysiert die Fotos und stellt daraus mehrere fertige Posts zusammen. Der Ordner wird nur gelesen: Deine Originale werden nie verändert, und alles bleibt auf diesem Handy.</string>
+    <string name="event_onboarding_body">Lege für jedes Ereignis (Geburtstag, Ausflug, Urlaub …) einen Ordner mit allen Fotos an und wähle ihn hier aus. PostBuddy analysiert die Fotos und stellt daraus mehrere fertige Posts zusammen. Der Ordner wird nur gelesen: Deine Originale werden nie verändert, und alles bleibt auf diesem Gerät.</string>
     <string name="event_choose_folder">Ordner wählen</string>
     <string name="event_access_lost_short">Kein Zugriff auf den Ordner</string>
     <string name="event_access_lost_body">Android gewährt keinen Zugriff mehr auf den Ordner von „%1$s“. Bitte wähle denselben Ordner erneut.</string>
@@ -369,7 +369,7 @@
     <string name="rules_hashtags_value">%1$d–%2$d</string>
     <string name="rules_hashtags_desc">Gilt für neu geschriebene Texte. Instagram erlaubt höchstens 5.</string>
     <string name="rules_section_file">Datei</string>
-    <string name="rules_file_desc">Die Regeln liegen als post_rules.json in der App. Du kannst sie sichern, auf ein anderes Handy übertragen oder bearbeitet wieder einlesen.</string>
+    <string name="rules_file_desc">Die Regeln liegen als post_rules.json in der App. Du kannst sie sichern, auf ein anderes Gerät übertragen oder bearbeitet wieder einlesen.</string>
     <string name="rules_export">Exportieren</string>
     <string name="rules_import">Importieren</string>
     <string name="rules_reset">Standard wiederherstellen</string>

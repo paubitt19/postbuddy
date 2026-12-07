@@ -203,7 +203,7 @@
     <string name="events_title">Events</string>
     <string name="event_new">New event</string>
     <string name="event_onboarding_title">Your first event</string>
-    <string name="event_onboarding_body">Create a folder with all photos of an event (birthday, day trip, holiday …) and pick it here. PostBuddy analyses the photos and builds several ready-made posts from them. The folder is only read: your originals are never changed, and everything stays on this phone.</string>
+    <string name="event_onboarding_body">Create a folder with all photos of an event (birthday, day trip, holiday …) and pick it here. PostBuddy analyses the photos and builds several ready-made posts from them. The folder is only read: your originals are never changed, and everything stays on this device.</string>
     <string name="event_choose_folder">Choose folder</string>
     <string name="event_access_lost_short">No access to the folder</string>
     <string name="event_access_lost_body">Android no longer grants access to the folder of “%1$s”. Please pick the same folder again.</string>
@@ -371,7 +371,7 @@
     <string name="rules_hashtags_value">%1$d–%2$d</string>
     <string name="rules_hashtags_desc">Applies to newly written texts. Instagram allows at most 5.</string>
     <string name="rules_section_file">File</string>
-    <string name="rules_file_desc">The rules are stored as post_rules.json in the app. You can back them up, move them to another phone or import an edited copy.</string>
+    <string name="rules_file_desc">The rules are stored as post_rules.json in the app. You can back them up, move them to another device or import an edited copy.</string>
     <string name="rules_export">Export</string>
     <string name="rules_import">Import</string>
     <string name="rules_reset">Restore defaults</string>

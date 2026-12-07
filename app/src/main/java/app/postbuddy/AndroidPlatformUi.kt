@@ -74,6 +74,8 @@ class AndroidPlatformUi(
 
     override val appVersion: String get() = BuildConfig.VERSION_NAME
 
+    override val supportsChargingOnly: Boolean get() = true
+
     override val sharing: PostSharing = AndroidPostSharing(context, exporter)
 }
 

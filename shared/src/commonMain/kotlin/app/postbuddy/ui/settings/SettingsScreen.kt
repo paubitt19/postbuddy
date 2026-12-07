@@ -171,15 +171,17 @@ fun SettingsScreen(onOpenMe: () -> Unit, onOpenRules: () -> Unit, modifier: Modi
         SectionLabel(stringResource(Res.string.settings_section_me), Modifier.padding(top = 8.dp))
         MeCard(full = true, onOpen = onOpenMe)
 
-        // --- Akku -----------------------------------------------------------
-        SectionLabel(stringResource(Res.string.settings_section_battery), Modifier.padding(top = 8.dp))
-        PbCard {
-            SwitchRow(
-                title = stringResource(Res.string.settings_charging_only),
-                description = stringResource(Res.string.settings_charging_only_desc),
-                checked = s.heavyWorkOnlyWhileCharging,
-                onCheckedChange = vm::setHeavyWorkOnlyWhileCharging,
-            )
+        // --- Akku (nur Android: der Mac rechnet, solange die App offen ist) ---
+        if (LocalAppServices.current.ui.supportsChargingOnly) {
+            SectionLabel(stringResource(Res.string.settings_section_battery), Modifier.padding(top = 8.dp))
+            PbCard {
+                SwitchRow(
+                    title = stringResource(Res.string.settings_charging_only),
+                    description = stringResource(Res.string.settings_charging_only_desc),
+                    checked = s.heavyWorkOnlyWhileCharging,
+                    onCheckedChange = vm::setHeavyWorkOnlyWhileCharging,
+                )
+            }
         }
 
         // --- Datenschutz ----------------------------------------------------
