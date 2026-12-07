@@ -31,7 +31,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Test-Programm bauen
-        run: ./gradlew --no-daemon -p spike/mac installDist
+        id: build
+        run: |
+          mkdir -p spike/mac/results
+          ./gradlew --no-daemon -p spike/mac installDist 2>&1 | tee spike/mac/results/build.log
+          exit ${PIPESTATUS[0]}
 
       - name: Gemma-Modell aus dem Cache
         id: model-cache
@@ -40,7 +44,8 @@ jobs:
           path: ~/gemma
           key: gemma-4-E2B-it-2e12bfd869b2962984f97a1f2a26807316d534cc
 
-      - name: Gemma-Modell laden (wie die App: feste Revision, SHA-256 geprüft)
+      - name: "Gemma-Modell laden (wie die App: feste Revision, SHA-256 geprüft)"
+        id: model
         if: steps.model-cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/gemma
@@ -49,6 +54,7 @@ jobs:
           echo "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c  $HOME/gemma/gemma-4-E2B-it.litertlm" | shasum -a 256 -c
 
       - name: Testbilder
+        id: images
         run: |
           mkdir -p "$RUNNER_TEMP/imgs"
           cd "$RUNNER_TEMP/imgs"
@@ -58,6 +64,7 @@ jobs:
           ls -la
 
       - name: Prüfungen ausführen
+        id: checks
         run: |
           mkdir -p spike/mac/results
           bash spike/mac/run.sh "$HOME/gemma/gemma-4-E2B-it.litertlm" "$RUNNER_TEMP/imgs" spike/mac/results/report.md
@@ -66,9 +73,19 @@ jobs:
       - name: Bericht auf den Branch schreiben
         if: always()
         run: |
-          [ -f spike/mac/results/report.md ] || exit 0
+          mkdir -p spike/mac/results
+          {
+            echo "run=${{ github.run_number }} sha=${{ github.sha }}"
+            echo "build=${{ steps.build.outcome }}"
+            echo "model=${{ steps.model.outcome }} cache_hit=${{ steps.model-cache.outputs.cache-hit }}"
+            echo "images=${{ steps.images.outcome }}"
+            echo "checks=${{ steps.checks.outcome }}"
+          } > spike/mac/results/status.txt
+          # Nur die letzten Zeilen des Build-Logs behalten (Fehlersuche ohne Zugriff auf die Actions-Logs).
+          [ -f spike/mac/results/build.log ] && tail -n 120 spike/mac/results/build.log > spike/mac/results/build-tail.log
+          rm -f spike/mac/results/build.log
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add spike/mac/results/report.md
+          git add spike/mac/results
           git commit -m "Mac-Spike: Bericht aus Lauf ${{ github.run_number }}" || exit 0
           git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
