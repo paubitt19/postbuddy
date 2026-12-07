@@ -33,6 +33,13 @@ class AiService(
     /** Nur ein geladenes Modell gleichzeitig (Analyse-Job oder Test, je 1–3 GB RAM). */
     val gate = Mutex()
 
+    /**
+     * GPU ließ sich in diesem Prozess nicht starten → bis zum Neustart nur CPU. Ein zweiter
+     * gescheiterter GPU-Start im selben Prozess kann die Laufzeit instabil machen.
+     */
+    @Volatile
+    private var gpuUnavailable = false
+
 
     /** Eine Sitzung = Modell einmal laden, viele Fotos bewerten, schließen. */
     inner class Session : Closeable {
@@ -135,12 +142,13 @@ class AiService(
                 settings.setAiGpuAttemptPending(false)
                 s = settings.current()
             }
-            if (!s.aiAvoidGpu) {
+            if (!s.aiAvoidGpu && !gpuUnavailable) {
                 settings.setAiGpuAttemptPending(true)
                 try {
                     return@withContext engines.open(store.modelFile, cacheDir, AiBackend.GPU)
                 } catch (e: Throwable) {
                     Log.w(TAG, "GPU nicht nutzbar, nehme CPU", e)
+                    gpuUnavailable = true
                     settings.setAiGpuAttemptPending(false)
                 }
             }

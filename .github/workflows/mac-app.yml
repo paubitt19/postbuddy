@@ -1,0 +1,119 @@
+# Baut die Mac-App (Compose Desktop) als .dmg auf einem Mac mit Apple Silicon,
+# testet sie Ende-zu-Ende (Ordner → Analyse → Gemma → Posts) und veröffentlicht die
+# .dmg als Test-Release ("mac-dev-<Lauf>"). Status und Bericht landen in
+# desktopApp/results/ auf dem Branch.
+name: Mac app
+
+on:
+  push:
+    branches: [main, "mac-*"]
+    paths-ignore: ["desktopApp/results/**", "spike/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dmg:
+    if: github.ref_name != 'mac-spike'
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Apple-Vision-Hilfsprogramm bauen
+        id: vision
+        run: |
+          mkdir -p desktopApp/results
+          swiftc -O desktopApp/native/VisionHelper.swift -o desktopApp/resources/macos/postbuddy-vision 2>&1 | tee desktopApp/results/vision-build.log
+          test -x desktopApp/resources/macos/postbuddy-vision
+
+      - name: Testfotos
+        id: photos
+        run: |
+          mkdir -p "$RUNNER_TEMP/photos"
+          cd "$RUNNER_TEMP/photos"
+          curl -fsSL -o people.jpg https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/messi5.jpg
+          curl -fsSL -o fruits.jpg https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/fruits.jpg
+          curl -fsSL -o lena.jpg https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/lena.jpg
+          sips -s format heic people.jpg --out people_copy.heic
+          ls -la
+
+      - name: Vision-Hilfsprogramm prüfen
+        run: |
+          for f in "$RUNNER_TEMP"/photos/*.jpg; do echo "$f"; done | desktopApp/resources/macos/postbuddy-vision | tee desktopApp/results/vision-check.txt
+
+      - name: Gemma-Modell aus dem Cache
+        id: model-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/gemma
+          key: gemma-4-E2B-it-2e12bfd869b2962984f97a1f2a26807316d534cc
+
+      - name: Gemma-Modell laden
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/gemma
+          curl -fsSL -o ~/gemma/gemma-4-E2B-it.litertlm \
+            https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/2e12bfd869b2962984f97a1f2a26807316d534cc/gemma-4-E2B-it.litertlm
+          echo "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c  $HOME/gemma/gemma-4-E2B-it.litertlm" | shasum -a 256 -c
+
+      - name: Tests (Kern, gemeinsamer Code, Mac-App Ende-zu-Ende)
+        id: tests
+        env:
+          PB_E2E_PHOTOS: ${{ runner.temp }}/photos
+          PB_E2E_MODEL: /Users/runner/gemma/gemma-4-E2B-it.litertlm
+          PB_E2E_REPORT: ${{ github.workspace }}/desktopApp/results/e2e-report.txt
+          PB_VISION_HELPER: ${{ github.workspace }}/desktopApp/resources/macos/postbuddy-vision
+        run: |
+          ./gradlew --no-daemon :core:test :shared:desktopTest :desktopApp:test 2>&1 | tail -40 | tee desktopApp/results/tests.log
+          exit ${PIPESTATUS[0]}
+
+      - name: .dmg bauen
+        id: dmg
+        if: always() && steps.vision.outcome == 'success'
+        run: |
+          ./gradlew --no-daemon :desktopApp:packageDmg -PdesktopVersion=1.0.${{ github.run_number }} 2>&1 | tail -40 | tee desktopApp/results/dmg.log
+          ls -la desktopApp/build/compose/binaries/main/dmg/
+          cp desktopApp/build/compose/binaries/main/dmg/*.dmg "$RUNNER_TEMP/PostBuddy.dmg"
+          du -h "$RUNNER_TEMP/PostBuddy.dmg" | tee -a desktopApp/results/dmg.log
+
+      - name: .dmg als Test-Release veröffentlichen
+        id: release
+        if: always() && steps.dmg.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mac-dev-${{ github.run_number }}"
+          gh release create "$tag" "$RUNNER_TEMP/PostBuddy.dmg" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "PostBuddy für Mac 1.0.${{ github.run_number }} (Test-Build ${{ github.ref_name }})" \
+            --notes "Test-Build der Mac-Version aus \`${{ github.ref_name }}\` ($(git rev-parse --short HEAD)). Beim ersten Öffnen: Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen."
+          echo "url=https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Status auf den Branch schreiben
+        if: always()
+        run: |
+          mkdir -p desktopApp/results
+          {
+            echo "run=${{ github.run_number }} sha=${{ github.sha }}"
+            echo "vision=${{ steps.vision.outcome }} photos=${{ steps.photos.outcome }}"
+            echo "tests=${{ steps.tests.outcome }} dmg=${{ steps.dmg.outcome }} release=${{ steps.release.outcome }}"
+            echo "release_url=${{ steps.release.outputs.url }}"
+          } > desktopApp/results/status.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f desktopApp/results
+          git commit -m "Mac-App: Bericht aus Lauf ${{ github.run_number }}" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"

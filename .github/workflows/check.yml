@@ -5,6 +5,7 @@ name: Check
 on:
   push:
     branches-ignore: [main, "ccr-*", mac-spike]
+    paths-ignore: ["desktopApp/results/**"]
   pull_request:
   workflow_dispatch:
 

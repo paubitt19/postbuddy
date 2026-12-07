@@ -48,7 +48,16 @@ compose.desktop {
     }
 }
 
+tasks.withType<Test>().configureEach {
+    // Ende-zu-Ende-Test (nur mit diesen Variablen aktiv) und viel Speicher für Gemma.
+    listOf("PB_E2E_PHOTOS", "PB_E2E_MODEL", "PB_E2E_REPORT", "PB_E2E_CPU", "PB_VISION_HELPER").forEach { key ->
+        System.getenv(key)?.let { environment(key, it) }
+    }
+    maxHeapSize = "2g"
+}
+
 dependencies {
     testImplementation(libs.junit)
     testImplementation(compose.desktop.uiTestJUnit4)
 }
+
