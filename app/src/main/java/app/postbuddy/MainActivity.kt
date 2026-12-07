@@ -6,7 +6,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.CompositionLocalProvider
 import app.postbuddy.ui.PostBuddyRoot
+import app.postbuddy.ui.common.LocalAppServices
 import app.postbuddy.ui.theme.PostBuddyTheme
 import kotlinx.coroutines.launch
 
@@ -19,8 +21,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        val services = (application as PostBuddyApp).container
         setContent {
-            PostBuddyTheme { PostBuddyRoot() }
+            CompositionLocalProvider(LocalAppServices provides services) {
+                PostBuddyTheme { PostBuddyRoot() }
+            }
         }
     }
 

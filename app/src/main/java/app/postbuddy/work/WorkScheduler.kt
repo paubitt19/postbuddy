@@ -1,6 +1,5 @@
 package app.postbuddy.work
 
-import app.postbuddy.platform.BackgroundJobs
 import android.content.Context
 import android.provider.MediaStore
 import app.postbuddy.data.settings.SettingsRepository
@@ -20,31 +19,6 @@ import kotlinx.coroutines.flow.map
 import java.time.Duration
 
 /** Zustand des Ordner-Scans für die Oberfläche. */
-sealed interface ScanState {
-    data object Idle : ScanState
-    data class Running(val found: Int) : ScanState
-    data object Failed : ScanState
-}
-
-/** Zustand der Bildanalyse für die Oberfläche. */
-sealed interface AnalysisRunState {
-    data object Idle : AnalysisRunState
-    /** Eingeplant, wartet aber aufs Ladegerät (Akku-Einstellung). */
-    data object WaitingForCharging : AnalysisRunState
-    /** total = 0, solange der Job gerade startet. [ai] = Phase 2 (KI-Bewertung). */
-    data class Running(val done: Int, val total: Int, val ai: Boolean = false, val posts: Boolean = false) : AnalysisRunState
-    /** Letzter Lauf ist mit einem Fehler abgebrochen (Meldung zur Diagnose). */
-    data class Failed(val message: String) : AnalysisRunState
-}
-
-/** Download/Import des KI-Modells. */
-sealed interface ModelTransferState {
-    data object Idle : ModelTransferState
-    /** Wartet auf WLAN. */
-    data object WaitingForWifi : ModelTransferState
-    data class Running(val bytes: Long, val total: Long, val verifying: Boolean) : ModelTransferState
-    data class Failed(val message: String) : ModelTransferState
-}
 
 /**
  * Plant alle Hintergrund-Jobs. Neue Fotos werden auf drei Wegen erkannt:
@@ -58,12 +32,12 @@ sealed interface ModelTransferState {
  * Danach folgt die schwere Bildanalyse ([AnalysisWorker]): automatisch nur
  * beim Laden (einstellbar) oder sofort per "Jetzt analysieren".
  */
-class WorkScheduler(context: Context, private val settings: SettingsRepository) : BackgroundJobs {
+class WorkScheduler(context: Context, private val settings: SettingsRepository) : AppJobs {
 
     private val workManager = WorkManager.getInstance(context)
 
     /** Beobachtet den laufenden/letzten Scan. */
-    val scanState: Flow<ScanState> = workManager.getWorkInfosForUniqueWorkFlow(SCAN_NOW).map { infos ->
+    override val scanState: Flow<ScanState> = workManager.getWorkInfosForUniqueWorkFlow(SCAN_NOW).map { infos ->
         val running = infos.firstOrNull { it.state == WorkInfo.State.RUNNING }
         when {
             running != null -> ScanState.Running(running.progress.getInt(FolderScanWorker.KEY_FOUND, 0))
@@ -75,7 +49,7 @@ class WorkScheduler(context: Context, private val settings: SettingsRepository) 
         }
     }
 
-    val analysisState: Flow<AnalysisRunState> = workManager.getWorkInfosForUniqueWorkFlow(ANALYSIS).map { infos ->
+    override val analysisState: Flow<AnalysisRunState> = workManager.getWorkInfosForUniqueWorkFlow(ANALYSIS).map { infos ->
         val running = infos.firstOrNull { it.state == WorkInfo.State.RUNNING }
         val waiting = infos.filter { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
         when {
@@ -93,7 +67,7 @@ class WorkScheduler(context: Context, private val settings: SettingsRepository) 
         }
     }
 
-    val modelTransferState: Flow<ModelTransferState> =
+    override val modelTransferState: Flow<ModelTransferState> =
         workManager.getWorkInfosForUniqueWorkFlow(MODEL).map { infos ->
             val info = infos.lastOrNull() ?: return@map ModelTransferState.Idle
             when (info.state) {
@@ -110,7 +84,7 @@ class WorkScheduler(context: Context, private val settings: SettingsRepository) 
         }
 
     /** Modell herunterladen – nur über WLAN, mit genug freiem Speicher. */
-    fun downloadModel() {
+    override fun downloadModel() {
         val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
             .setConstraints(
                 Constraints.Builder()
@@ -124,6 +98,8 @@ class WorkScheduler(context: Context, private val settings: SettingsRepository) 
     }
 
     /** Vom Nutzer gewählte Modelldatei in den App-Speicher kopieren. */
+    override fun importModel(source: String) = importModel(android.net.Uri.parse(source))
+
     fun importModel(uri: android.net.Uri) {
         val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
             .setInputData(workDataOf(ModelDownloadWorker.KEY_SOURCE_URI to uri.toString()))
@@ -131,7 +107,7 @@ class WorkScheduler(context: Context, private val settings: SettingsRepository) 
         workManager.enqueueUniqueWork(MODEL, ExistingWorkPolicy.REPLACE, request)
     }
 
-    fun cancelModelTransfer() {
+    override fun cancelModelTransfer() {
         workManager.cancelUniqueWork(MODEL)
     }
 

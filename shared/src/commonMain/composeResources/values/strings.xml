@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">PostBuddy</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Suggestions</string>
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Folder -->
+    <string name="folder_access_lost_title">Folder access lost</string>
+
+    <!-- Home -->
+    <plurals name="home_photo_count">
+        <item quantity="one">%d photo detected</item>
+        <item quantity="other">%d photos detected</item>
+    </plurals>
+    <string name="home_scan_now">Check now</string>
+    <string name="home_scanning">Checking folder…</string>
+    <plurals name="home_scanning_progress">
+        <item quantity="one">Checking folder… %d image found</item>
+        <item quantity="other">Checking folder… %d images found</item>
+    </plurals>
+    <string name="home_scan_failed">Last check failed. Please check the folder access.</string>
+    <string name="home_suggestions_title">Post suggestions</string>
+
+    <!-- Gallery -->
+    <string name="gallery_title">Gallery</string>
+    <string name="gallery_empty">No photos yet. Choose a folder in the settings or on the start screen.</string>
+    <string name="gallery_raw_badge">RAW</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_include_subfolders">Include subfolders</string>
+    <string name="settings_include_subfolders_desc">Also check folders inside the selected folder.</string>
+    <string name="settings_section_battery">Battery</string>
+    <string name="settings_charging_only">Heavy analysis only while charging</string>
+    <string name="settings_charging_only_desc">Image analysis and learning run in the background only while the phone is charging. You can always start them manually.</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_privacy_body">PostBuddy works offline. The only exception: at your request, the AI model is downloaded once from Hugging Face. Photos, analyses, face data (“That's me”) and everything it learns from your decisions stay on this device. Nothing is uploaded.</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <!-- Analyse (Etappe 2) -->
+    <string name="analysis_title">Image analysis</string>
+    <string name="analysis_progress_count">%1$d of %2$d photos analysed</string>
+    <string name="analysis_running">Analysing… %1$d of %2$d</string>
+    <string name="analysis_starting">Starting analysis…</string>
+    <plurals name="analysis_waiting_charging">
+        <item quantity="one">Waiting for the charger · %d photo queued</item>
+        <item quantity="other">Waiting for the charger · %d photos queued</item>
+    </plurals>
+    <plurals name="analysis_pending_idle">
+        <item quantity="one">%d photo is waiting to be analysed.</item>
+        <item quantity="other">%d photos are waiting to be analysed.</item>
+    </plurals>
+    <string name="analysis_all_done">All photos analysed.</string>
+    <string name="analysis_failed">Analysis stopped: %1$s</string>
+    <string name="analysis_start_now">Analyse now</string>
+    <plurals name="analysis_series_hidden">
+        <item quantity="one">%d burst/duplicate shot grouped</item>
+        <item quantity="other">%d burst/duplicate shots grouped</item>
+    </plurals>
+    <string name="analysis_channel_name">Image analysis</string>
+    <string name="analysis_notification_title">PostBuddy is analysing photos</string>
+    <string name="analysis_notification_progress">%1$d of %2$d</string>
+    <string name="analysis_notification_stop">Stop</string>
+
+    <!-- Galerie -->
+    <string name="gallery_sort_newest">Newest</string>
+    <string name="gallery_sort_best">Best</string>
+
+    <!-- Detail -->
+    <string name="detail_back">Back</string>
+    <string name="detail_not_analyzed">Not analysed yet.</string>
+    <string name="detail_skipped">Skipped: %1$s</string>
+    <string name="detail_failed">Analysis failed: %1$s</string>
+    <string name="detail_reanalysis_pending">Will be re-analysed with improved rules. Showing previous values.</string>
+    <string name="detail_technical_score">Technical quality</string>
+    <string name="detail_sharpness">Sharpness</string>
+    <string name="detail_exposure">Exposure</string>
+    <string name="detail_noise">Low noise</string>
+    <plurals name="detail_faces">
+        <item quantity="one">%d face</item>
+        <item quantity="other">%d faces</item>
+    </plurals>
+    <string name="detail_no_faces">No prominent face</string>
+    <string name="detail_eyes_open">eyes open</string>
+    <string name="detail_eyes_closed">eyes closed</string>
+    <string name="detail_series_title">Series · %1$d photos</string>
+    <string name="detail_best_in_series">Best</string>
+    <string name="detail_measurements">Measurements</string>
+    <string name="detail_captured">Taken %1$s</string>
+
+    <!-- Flags -->
+    <string name="flag_blurry">Blurry</string>
+    <string name="flag_overexposed">Overexposed</string>
+    <string name="flag_underexposed">Underexposed</string>
+    <string name="flag_noisy">Noisy</string>
+    <string name="flag_eyes_closed">Eyes closed</string>
+    <string name="flag_raw_preview">RAW preview</string>
+
+    <!-- Einstellungen: Analyse -->
+    <string name="settings_section_analysis">Analysis</string>
+    <string name="settings_analysis_window">Analyse existing photos</string>
+    <string name="settings_analysis_window_desc">New photos are always analysed. Older photos only from this period.</string>
+    <string name="settings_window_days">%d days</string>
+    <string name="settings_window_all">All</string>
+    <string name="settings_analysis_stats">%1$d analysed · %2$d skipped · %3$d failed</string>
+    <string name="settings_retry_failed">Retry failed photos</string>
+
+    <!-- Etappe 3: KI-Modell -->
+    <string name="settings_section_ai">AI rating</string>
+    <string name="ai_notification_title">PostBuddy is rating photos with AI</string>
+    <string name="ai_running">AI rating … %1$d of %2$d</string>
+    <string name="ai_progress_count">AI rating: %1$d of %2$d candidates</string>
+    <string name="model_channel_name">AI model download</string>
+    <string name="model_notification_title">Downloading AI model</string>
+    <string name="model_notification_progress">%1$d %%</string>
+    <string name="model_verifying">Verifying file … %1$d %%</string>
+    <string name="model_cancel">Cancel</string>
+    <string name="model_title">AI model</string>
+    <string name="model_description">Rates impact, composition, light and hook, and suggests captions. Runs entirely on the device.</string>
+    <string name="model_progress">Downloading … %1$s of %2$s</string>
+    <string name="model_waiting_wifi">Waiting for Wi-Fi (the download only runs on Wi-Fi and resumes after interruptions).</string>
+    <string name="model_installed">Installed · %1$s</string>
+    <string name="model_not_installed">Not installed yet. One-time download of about 2.6 GB, Wi-Fi only. Or pick an existing .litertlm file.</string>
+    <string name="model_download">Download</string>
+    <string name="model_pick_file">Pick file</string>
+    <string name="model_failed">Failed: %1$s</string>
+    <string name="model_test">Test</string>
+    <string name="model_delete">Delete</string>
+    <string name="model_delete_title">Delete AI model?</string>
+    <string name="model_delete_text">Frees about 2.6 GB. Existing AI ratings are kept.</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="model_enabled">AI rating</string>
+    <string name="model_enabled_desc">Let the model rate photos as well (like the analysis, only while charging or on request).</string>
+    <string name="model_language">Caption language</string>
+    <string name="model_language_desc">For captions, hashtags and photo descriptions. Open suggestions are rewritten in the new language.</string>
+    <string name="language_de">German</string>
+    <string name="language_en">English</string>
+    <string name="model_gpu_avoided">The GPU caused problems on this device, so the model runs on the CPU (slower).</string>
+    <string name="model_gpu_retry">Try GPU again</string>
+    <string name="model_retry_failed">Retry %1$d failed</string>
+    <string name="model_ai_progress">%1$d of %2$d candidates rated</string>
+    <string name="model_test_running">Loading the model and rating your best photo so far …</string>
+    <string name="model_test_busy">The model is busy with an analysis run. Please test later.</string>
+    <string name="model_test_no_photo">No analysed photo yet.</string>
+    <string name="model_test_failed">Test failed: %1$s</string>
+    <string name="model_test_done">%1$s\nBackend: %2$s · Time: %3$s s\nAesthetics %4$s · Hook %5$s\n“%6$s”</string>
+    <string name="detail_ai_failed">AI rating failed: %1$s</string>
+    <string name="detail_ai_title">AI rating</string>
+    <string name="detail_overall">Overall</string>
+    <string name="detail_ai_hook">Hook (stops the scroll)</string>
+    <string name="detail_ai_aesthetic">Aesthetics</string>
+    <string name="detail_ai_composition">Composition</string>
+    <string name="detail_ai_light">Light &amp; colour</string>
+    <string name="detail_ai_moment">Moment &amp; emotion</string>
+    <string name="detail_ai_intentional">Technical flaws look intentional – they barely count.</string>
+    <string name="detail_ai_caption">Caption suggestion</string>
+    <string name="detail_ai_copy">Copy caption + hashtags</string>
+    <string name="detail_ai_copied">Copied to clipboard</string>
+
+    <!-- "Das bin ich" -->
+    <string name="settings_section_me">That's me</string>
+    <string name="me_title">That's me</string>
+    <string name="me_intro">Tap the faces that are you – often several groups (e.g. with and without glasses, mirror selfies). Photos with you will be ranked clearly higher. Face data never leaves this device.</string>
+    <string name="me_loading">Sorting faces…</string>
+    <string name="me_empty">No faces found yet. They are collected during analysis – start it on the home screen, then come back.</string>
+    <string name="me_save_none">Select your faces</string>
+    <plurals name="me_save">
+        <item quantity="one">Save (%d group)</item>
+        <item quantity="other">Save (%d groups)</item>
+    </plurals>
+    <plurals name="me_saved">
+        <item quantity="one">Saved – you were found in %d photo.</item>
+        <item quantity="other">Saved – you were found in %d photos.</item>
+    </plurals>
+    <string name="me_reset">Reset</string>
+    <string name="me_selected">Selected</string>
+    <plurals name="me_group_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="me_status_configured">
+        <item quantity="one">You were found in %d photo. Photos with you are ranked higher.</item>
+        <item quantity="other">You were found in %d photos. Photos with you are ranked higher.</item>
+    </plurals>
+    <string name="me_status_no_faces">Faces are collected during the next analysis. After that you can pick yours here.</string>
+    <string name="me_status_hint">Tell PostBuddy which face is yours – photos with you will then be ranked higher.</string>
+    <string name="me_choose">Pick my faces</string>
+    <string name="me_change">Change</string>
+    <string name="detail_me_badge">You're in this photo</string>
+    <string name="detail_ai_none_series">No AI rating: in a series the AI only rates the best photo.</string>
+    <string name="detail_ai_none_waiting">Waiting for AI rating – runs during the next analysis (while charging or via “Analyse now”).</string>
+    <string name="detail_ai_none_no_model">No AI rating: the AI model is not installed yet (Settings → AI rating).</string>
+    <string name="detail_ai_none_disabled">No AI rating: AI rating is switched off in Settings.</string>
+    <string name="detail_series_technical">Technical %1$s</string>
+    <string name="posts_notification_title">PostBuddy is writing post captions</string>
+    <string name="posts_running">Writing post captions … %1$d of %2$d</string>
+
+    <!-- Events (stage 4) -->
+    <string name="events_title">Events</string>
+    <string name="event_new">New event</string>
+    <string name="event_onboarding_title">Your first event</string>
+    <string name="event_onboarding_body">Create a folder with all photos of an event (birthday, day trip, holiday …) and pick it here. PostBuddy analyses the photos and builds several ready-made posts from them. The folder is only read: your originals are never changed, and everything stays on this phone.</string>
+    <string name="event_choose_folder">Choose folder</string>
+    <string name="event_access_lost_short">No access to the folder</string>
+    <string name="event_access_lost_body">Android no longer grants access to the folder of “%1$s”. Please pick the same folder again.</string>
+    <string name="event_status_scanning">Checking folder …</string>
+    <string name="event_status_empty">No photos in the folder</string>
+    <plurals name="event_status_analyzing">
+        <item quantity="one">Analysing – %1$d photo left</item>
+        <item quantity="other">Analysing – %1$d photos left</item>
+    </plurals>
+    <plurals name="event_status_posts">
+        <item quantity="one">%1$d post ready</item>
+        <item quantity="other">%1$d posts ready</item>
+    </plurals>
+    <plurals name="event_status_posted">
+        <item quantity="one">%1$d posted</item>
+        <item quantity="other">%1$d posted</item>
+    </plurals>
+    <string name="event_status_planning">Building suggestions …</string>
+    <string name="more">More</string>
+    <string name="save">Save</string>
+    <string name="event_rename">Rename</string>
+    <string name="event_rename_hint">A good name (e.g. “Lisa’s birthday” or “Lisbon”) helps when writing the captions.</string>
+    <string name="event_remove">Remove event</string>
+    <string name="event_remove_title">Remove “%1$s”?</string>
+    <string name="event_remove_body">PostBuddy forgets the analysis and suggestions of this event. Your photos in the folder stay untouched.</string>
+    <string name="event_new_suggestions">New suggestions</string>
+    <string name="event_posted_title">Posted on Instagram</string>
+    <string name="event_empty_no_photos">There are no photos in this folder (yet).</string>
+    <string name="event_empty_analyzing">Suggestions appear as soon as all photos of this event have been analysed.</string>
+    <string name="event_empty_planning">The suggestions are being put together.</string>
+
+    <!-- Posts -->
+    <string name="post_title">Post %1$d</string>
+    <string name="post_title_posted">Posted on Instagram</string>
+    <plurals name="post_photo_count">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="post_variant_main">Suggestion</string>
+    <string name="post_variant_alt">Alternative %1$d</string>
+    <string name="post_open">View &amp; share</string>
+    <string name="post_order_hint">Order: strongest image first, calm ending last. Cropped to 4:5 like the Instagram feed.</string>
+    <string name="post_caption_title">Caption</string>
+    <string name="post_caption_short">Short</string>
+    <string name="post_caption_story">Story</string>
+    <string name="post_caption_funny">Funny</string>
+    <string name="post_caption_pending">The AI is writing the texts …</string>
+    <string name="post_caption_failed">The texts could not be written.</string>
+    <string name="post_caption_retry">Try again</string>
+    <string name="post_caption_rewrite">Write new texts</string>
+    <string name="post_caption_no_ai">PostBuddy needs the AI model for captions and hashtags (Settings → AI).</string>
+    <string name="post_hashtags_title">Hashtags</string>
+    <string name="post_music_tip">Tip: add music</string>
+    <string name="post_music_tip_body">Music on a carousel often brings more reach.</string>
+    <string name="post_music_mood">Matching mood: %1$s</string>
+    <string name="post_share_instagram">Share to Instagram</string>
+    <string name="post_share">Share</string>
+    <string name="post_preparing">Preparing images …</string>
+    <string name="post_share_hint">The caption and hashtags are copied – just paste them in Instagram.</string>
+    <string name="post_caption_copied">Caption copied – paste it in Instagram</string>
+    <string name="post_share_no_app">No app found to share with.</string>
+    <string name="post_export_failed">The images could not be prepared.</string>
+    <string name="post_mark_posted">Mark as posted on Instagram</string>
+    <string name="post_marked_posted">Marked as posted on Instagram</string>
+    <string name="post_undo">Undo</string>
+    <string name="post_unmark">Not posted after all</string>
+    <string name="post_posted_at">Posted on Instagram %1$s</string>
+    <string name="post_ask_posted_title">Posted on Instagram?</string>
+    <string name="post_ask_posted_body">Did you publish the post? Then PostBuddy won’t suggest these photos again.</string>
+    <string name="post_not_yet">Not yet</string>
+
+    <string name="settings_section_events">Events</string>
+    <string name="settings_events_body">Add events on the home screen (“New event”). Each event is a folder with all photos of one occasion.</string>
+
+    <!-- Stage 4b: editor, post check, post rules -->
+    <string name="post_title_edited">Edited post</string>
+    <string name="post_edit">Edit</string>
+    <string name="post_discard_edits">Discard edits</string>
+    <string name="post_discard_title">Discard edits?</string>
+    <string name="post_discard_body">The post becomes a normal suggestion again and PostBuddy rebuilds it. Your changes are lost.</string>
+    <string name="event_edited_title">Edited</string>
+
+    <string name="check_title">Post check</string>
+    <string name="check_all_good">All good</string>
+    <plurals name="check_hints">
+        <item quantity="one">%1$d hint</item>
+        <item quantity="other">%1$d hints</item>
+    </plurals>
+    <string name="check_expand">Show all items</string>
+    <string name="check_collapse">Show hints only</string>
+    <string name="check_photo_one">Image %1$d</string>
+    <string name="check_photo_many">Images %1$s</string>
+    <string name="check_count_ok">%1$d images</string>
+    <string name="check_count_rule">%1$d images – your rule: %2$d to %3$d</string>
+    <string name="check_count_max">%1$d images – Instagram allows at most 20</string>
+    <string name="check_hook_ok">Image 1 is the strongest eye-catcher</string>
+    <string name="check_hook_warn">%1$s has a much stronger hook – move it to the front?</string>
+    <string name="check_second_ok">Image 2 adds something new</string>
+    <string name="check_second_warn">Image 2 looks almost like image 1</string>
+    <string name="check_similar_ok">No near-identical images next to each other</string>
+    <string name="check_similar_warn">%1$s almost identical to the image before</string>
+    <string name="check_colors_ok">Consistent colour mood</string>
+    <string name="check_colors_hint">%1$s stands out in colour</string>
+    <string name="check_faces_ok">No faces cut off</string>
+    <string name="check_faces_warn">Face cut off: %1$s</string>
+    <string name="check_grid_ok">Faces on image 1 stay visible in the profile grid (3:4)</string>
+    <string name="check_grid_hint">The profile grid (3:4) cuts off a face on image 1</string>
+    <string name="check_resolution_ok">All crops large enough for 1080 px</string>
+    <string name="check_resolution_hint">%1$s will be upscaled (crop smaller than 1080 px)</string>
+    <string name="check_first_line_ok">First caption line fits the feed preview</string>
+    <string name="check_first_line_hint">First line has %1$d characters – Instagram cuts after about 125</string>
+    <string name="check_hashtags_ok">%1$d hashtags</string>
+    <string name="check_hashtags_rule">%1$d hashtags – your rule: %2$d to %3$d</string>
+    <string name="check_hashtags_max">%1$d hashtags – Instagram allows at most 5</string>
+    <string name="check_bait_ok">No engagement bait</string>
+    <string name="check_bait_warn">Caption contains engagement bait (e.g. “tag a friend”)</string>
+    <string name="check_questions_ok">At most one question</string>
+    <string name="check_questions_hint">%1$d questions – one is enough</string>
+
+    <string name="editor_title">Edit post</string>
+    <string name="editor_hint">Long-press and drag to change the order. Tap an image to move its crop.</string>
+    <string name="editor_add">Add photo</string>
+    <string name="editor_drag">Drag to move</string>
+    <string name="editor_crop">Crop</string>
+    <string name="editor_swap">Swap photo</string>
+    <string name="editor_remove">Remove</string>
+
+    <string name="crop_hint">Pinch with two fingers to zoom, drag with one to move. The yellow lines show what stays visible in the profile grid (3:4).</string>
+    <string name="crop_auto">Automatic</string>
+    <string name="crop_full">Whole image</string>
+    <string name="crop_apply">Apply</string>
+
+    <string name="picker_add_title">Add photo</string>
+    <string name="picker_swap_title">Swap photo</string>
+    <string name="picker_similar">Good matches</string>
+    <string name="picker_all">All photos of the event</string>
+    <string name="picker_in_post">In this post</string>
+    <string name="picker_posted">Posted</string>
+    <string name="picker_other_edited">Other post</string>
+
+    <string name="rules_title">Post rules</string>
+    <string name="rules_open">Adjust rules</string>
+    <string name="rules_summary">%1$d–%2$d images per post, up to %3$d posts per event, %4$d alternatives</string>
+    <string name="rules_intro">PostBuddy builds the suggestions with these rules. Changes apply right away; edited and posted posts stay untouched.</string>
+    <string name="rules_section_selection">Selection</string>
+    <string name="rules_photos">Images per post</string>
+    <string name="rules_photos_value">%1$d–%2$d</string>
+    <string name="rules_max_posts">Posts per event</string>
+    <string name="rules_max_posts_desc">At most this many separate posts without shared photos.</string>
+    <string name="rules_alternatives">Alternatives</string>
+    <string name="rules_alternatives_desc">Additional versions of every post.</string>
+    <string name="rules_min_score">Minimum score</string>
+    <string name="rules_min_score_desc">Weaker photos only go into a post if there are too few otherwise.</string>
+    <string name="rules_section_order">Structure</string>
+    <string name="rules_hook_first">Strongest image first</string>
+    <string name="rules_hook_first_desc">Image 1 is the photo with the strongest hook (stops the scroll).</string>
+    <string name="rules_calm_ending">Calm ending</string>
+    <string name="rules_calm_ending_desc">The last image is beautiful but calm.</string>
+    <string name="rules_avoid_similar">No near-identical images</string>
+    <string name="rules_avoid_similar_desc">Very similar photos don’t go into the same post.</string>
+    <string name="rules_colors">Consistent colour mood</string>
+    <string name="rules_colors_desc">Prefer photos with similar colours.</string>
+    <string name="rules_section_texts">Texts</string>
+    <string name="rules_hashtags">Hashtags</string>
+    <string name="rules_hashtags_value">%1$d–%2$d</string>
+    <string name="rules_hashtags_desc">Applies to newly written texts. Instagram allows at most 5.</string>
+    <string name="rules_section_file">File</string>
+    <string name="rules_file_desc">The rules are stored as post_rules.json in the app. You can back them up, move them to another phone or import an edited copy.</string>
+    <string name="rules_export">Export</string>
+    <string name="rules_import">Import</string>
+    <string name="rules_reset">Restore defaults</string>
+    <string name="rules_exported">Rules saved</string>
+    <string name="rules_imported">Rules applied</string>
+    <string name="rules_file_failed">The file could not be read or written</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language_desc">App language for menus and hints. The caption language is set in the post rules.</string>
+    <string name="settings_language_system">System</string>
+    <!-- TikTok (stage 5) -->
+    <string name="platform_instagram">Instagram</string>
+    <string name="platform_tiktok">TikTok</string>
+    <string name="tiktok_share">Share to TikTok</string>
+    <string name="tiktok_mark_posted">Mark as posted on TikTok</string>
+    <string name="tiktok_marked_posted">Marked as posted on TikTok</string>
+    <string name="tiktok_posted_at">Posted on TikTok %1$s</string>
+    <string name="tiktok_yes_posted">Yes, posted</string>
+    <string name="tiktok_ask_posted_title">Posted on TikTok?</string>
+    <string name="tiktok_ask_posted_body">Then PostBuddy won't suggest these photos again. The post stays available for Instagram.</string>
+    <string name="post_title_tiktok">Posted on TikTok</string>
+    <string name="event_tiktok_title">Posted on TikTok</string>
+    <string name="tiktok_texts_title">Texts for TikTok</string>
+    <string name="tiktok_title_label">Title</string>
+    <string name="tiktok_title_count">%1$d/%2$d characters</string>
+    <string name="tiktok_description_label">Description</string>
+    <string name="tiktok_copy">Copy</string>
+    <string name="tiktok_copied">Copied</string>
+    <string name="tiktok_texts_copied">Title and description copied – both are in your keyboard's clipboard history</string>
+    <string name="tiktok_texts_pending">Writing TikTok texts …</string>
+    <string name="tiktok_texts_waiting">Instagram texts first, then TikTok …</string>
+    <string name="tiktok_texts_failed">The TikTok texts could not be written.</string>
+    <string name="tiktok_frame_hint">This is how the post looks on TikTok (9:16): portrait photos fill the frame, landscape photos stay whole on a blurred background. Change the framing under “Edit TikTok version”, separately from Instagram.</string>
+    <string name="tiktok_too_many">TikTok shows at most %d photos per post.</string>
+    <string name="tiktok_share_hint">TikTok doesn't take text. When sharing, PostBuddy copies the title first, then description and hashtags – both are in your keyboard's clipboard history. In TikTok, pick photo mode and music.</string>
+    <string name="crop_hint_tiktok">Pinch with two fingers to zoom, drag with one to move. Zoomed all the way out, the whole photo is visible and the edges are filled with a blur.</string>
+    <string name="editor_title_tiktok">Edit TikTok version</string>
+    <string name="editor_hint_tiktok">Order, swapping and removing apply to Instagram and TikTok. The 9:16 framing only applies to TikTok – tap a photo to change it.</string>
+    <string name="post_edit_tiktok">Edit TikTok version</string>
+    <!-- Stage 6: learning and own texts -->
+    <string name="text_edit">Edit</string>
+    <string name="text_write_own">Write my own</string>
+    <string name="text_edit_caption">Edit caption</string>
+    <string name="text_edit_hashtags">Edit hashtags</string>
+    <string name="text_edit_tiktok">Edit TikTok texts</string>
+    <string name="text_edit_learn_hint">Your version is what gets shared. PostBuddy learns your style from it for new texts.</string>
+    <string name="text_edit_hashtags_hint">Separated by spaces, # is optional. At most 5.</string>
+    <string name="post_caption_custom">Your version</string>
+    <string name="learn_section">What PostBuddy has learned</string>
+    <string name="learn_intro">PostBuddy learns from your decisions – only on this device.</string>
+    <string name="learn_photos">Learn photo choice</string>
+    <string name="learn_photos_desc">Photos similar to the ones you post, add or swap in move up; ones similar to replaced or removed photos move down.</string>
+    <string name="learn_photos_counts">%1$d posted photos · %2$d preferred · %3$d sorted out</string>
+    <string name="learn_photos_too_few">Too few decisions yet to make much difference.</string>
+    <string name="learn_photos_strength">Effect: %d %%</string>
+    <string name="learn_captions">Learn caption style</string>
+    <string name="learn_captions_desc">New texts follow captions you posted or wrote yourself – separately for Instagram and TikTok.</string>
+    <string name="learn_instagram_examples">Instagram: %d examples</string>
+    <string name="learn_tiktok_examples">TikTok: %d examples</string>
+    <string name="learn_preferred_kind">usually picked: %s</string>
+    <string name="learn_reset">Reset what was learned</string>
+    <string name="learn_reset_title">Reset what was learned?</string>
+    <string name="learn_reset_body">PostBuddy forgets your past decisions and style examples. Your posts and texts stay.</string>
+</resources>
