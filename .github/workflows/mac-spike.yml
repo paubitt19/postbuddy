@@ -1,0 +1,74 @@
+# Etappe 0 der Mac-Version: prüft auf einem Mac (Apple Silicon), ob Gemma (LiteRT-LM),
+# die beiden Embedder (ONNX Runtime) und Apple Vision laufen, und misst Zeit und Speicher.
+# Der Bericht landet in spike/mac/results/ auf diesem Branch und in der Job-Zusammenfassung.
+name: Mac spike
+
+on:
+  push:
+    branches: [mac-spike]
+    paths: ["spike/mac/**", ".github/workflows/mac-spike.yml", "!spike/mac/results/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # Bericht zurück auf den Branch schreiben
+
+concurrency:
+  group: mac-spike-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spike:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test-Programm bauen
+        run: ./gradlew --no-daemon -p spike/mac installDist
+
+      - name: Gemma-Modell aus dem Cache
+        id: model-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/gemma
+          key: gemma-4-E2B-it-2e12bfd869b2962984f97a1f2a26807316d534cc
+
+      - name: Gemma-Modell laden (wie die App: feste Revision, SHA-256 geprüft)
+        if: steps.model-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/gemma
+          curl -fsSL -o ~/gemma/gemma-4-E2B-it.litertlm \
+            https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/2e12bfd869b2962984f97a1f2a26807316d534cc/gemma-4-E2B-it.litertlm
+          echo "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c  $HOME/gemma/gemma-4-E2B-it.litertlm" | shasum -a 256 -c
+
+      - name: Testbilder
+        run: |
+          mkdir -p "$RUNNER_TEMP/imgs"
+          cd "$RUNNER_TEMP/imgs"
+          curl -fsSL -o people.jpg https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/messi5.jpg
+          curl -fsSL -o nofaces.png https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/graf1.png
+          sips -s format heic people.jpg --out people.heic
+          ls -la
+
+      - name: Prüfungen ausführen
+        run: |
+          mkdir -p spike/mac/results
+          bash spike/mac/run.sh "$HOME/gemma/gemma-4-E2B-it.litertlm" "$RUNNER_TEMP/imgs" spike/mac/results/report.md
+          cat spike/mac/results/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Bericht auf den Branch schreiben
+        if: always()
+        run: |
+          [ -f spike/mac/results/report.md ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spike/mac/results/report.md
+          git commit -m "Mac-Spike: Bericht aus Lauf ${{ github.run_number }}" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -1,0 +1,25 @@
+{
+ "inputs": [
+  {
+   "name": "img1",
+   "shape": [
+    1,
+    3,
+    112,
+    112
+   ],
+   "file": "mobile_facenet.img1.f32"
+  },
+  {
+   "name": "img2",
+   "shape": [
+    1,
+    3,
+    112,
+    112
+   ],
+   "file": "mobile_facenet.img2.f32"
+  }
+ ],
+ "expected": "mobile_facenet.expected.f32"
+}

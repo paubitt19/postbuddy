@@ -1,0 +1,15 @@
+{
+ "inputs": [
+  {
+   "name": "serving_default_inputs:0",
+   "shape": [
+    1,
+    224,
+    224,
+    3
+   ],
+   "file": "mobilenet_v3_large_embedder.inputs.f32"
+  }
+ ],
+ "expected": "mobilenet_v3_large_embedder.expected.f32"
+}
