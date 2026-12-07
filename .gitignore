@@ -13,3 +13,6 @@ build/
 *.jks
 *.keystore
 keystore.properties
+
+# Mac: in der CI gebautes Vision-Hilfsprogramm
+desktopApp/resources/macos/postbuddy-vision

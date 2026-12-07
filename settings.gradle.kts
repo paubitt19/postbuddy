@@ -20,3 +20,5 @@ include(":app")
 include(":core")
 // Gemeinsamer Code für Android und Mac (Kotlin Multiplatform): Datenbank, Einstellungen, Lernen, Texte.
 include(":shared")
+// Mac-App (Compose Desktop, .dmg).
+include(":desktopApp")

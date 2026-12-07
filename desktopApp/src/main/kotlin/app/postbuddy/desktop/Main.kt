@@ -1,0 +1,58 @@
+package app.postbuddy.desktop
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import app.postbuddy.ui.PostBuddyRoot
+import app.postbuddy.ui.common.LocalAppServices
+import app.postbuddy.ui.theme.PostBuddyTheme
+
+fun main() {
+    DesktopPlatformUi.applyStoredLanguage()
+    val services = DesktopServices(appVersion = System.getProperty("postbuddy.version") ?: "dev")
+    application {
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "PostBuddy",
+            // Die Screens sind fürs Hochformat gebaut; das Fenster startet entsprechend.
+            state = rememberWindowState(size = DpSize(520.dp, 920.dp)),
+        ) {
+            LaunchedEffect(Unit) { services.eventCoordinator.onAppForeground() }
+            CompositionLocalProvider(LocalAppServices provides services) {
+                PostBuddyTheme {
+                    Box(Modifier.fillMaxSize()) {
+                        PostBuddyRoot()
+                        Messages(services.ui, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Kurzmeldungen (auf Android: Toast). */
+@androidx.compose.runtime.Composable
+private fun Messages(ui: DesktopPlatformUi, modifier: Modifier) {
+    val host = remember { SnackbarHostState() }
+    val message by ui.messages.collectAsState()
+    LaunchedEffect(message) {
+        val m = message ?: return@LaunchedEffect
+        host.showSnackbar(m)
+        ui.messageShown()
+    }
+    SnackbarHost(host, modifier)
+}

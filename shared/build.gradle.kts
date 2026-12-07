@@ -60,6 +60,10 @@ kotlin {
             dependencies {
                 implementation(libs.litertlm.jvm)
                 implementation(compose.desktop.common)
+                // Dispatchers.Main auf dem Desktop (ViewModels, Lifecycle).
+                api(libs.kotlinx.coroutines.swing)
+                implementation(libs.onnxruntime)
+                implementation(libs.metadata.extractor)
                 implementation(libs.androidx.sqlite.bundled)
             }
         }
