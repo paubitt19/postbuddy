@@ -1,5 +1,6 @@
 package app.postbuddy.work
 
+import app.postbuddy.platform.BackgroundJobs
 import android.content.Context
 import android.provider.MediaStore
 import app.postbuddy.data.settings.SettingsRepository
@@ -57,7 +58,7 @@ sealed interface ModelTransferState {
  * Danach folgt die schwere Bildanalyse ([AnalysisWorker]): automatisch nur
  * beim Laden (einstellbar) oder sofort per "Jetzt analysieren".
  */
-class WorkScheduler(context: Context, private val settings: SettingsRepository) {
+class WorkScheduler(context: Context, private val settings: SettingsRepository) : BackgroundJobs {
 
     private val workManager = WorkManager.getInstance(context)
 
@@ -140,7 +141,7 @@ class WorkScheduler(context: Context, private val settings: SettingsRepository) 
      * @param manual true = vom Nutzer angestoßen → startet sofort, unabhängig
      *   vom Ladezustand. false = automatisch → je nach Einstellung erst beim Laden.
      */
-    suspend fun requestAnalysis(manual: Boolean) {
+    override suspend fun requestAnalysis(manual: Boolean) {
         val chargingOnly = !manual && settings.current().heavyWorkOnlyWhileCharging
         val infos = workManager.getWorkInfosForUniqueWorkFlow(ANALYSIS).first()
         val running = infos.any { it.state == WorkInfo.State.RUNNING }
@@ -170,7 +171,7 @@ class WorkScheduler(context: Context, private val settings: SettingsRepository) 
      * dahinter eingereiht (damit Fotos, die während des Scans gespeichert
      * wurden, nicht verloren gehen). Wartet bereits einer, passiert nichts.
      */
-    suspend fun requestScan() {
+    override suspend fun requestScan() {
         val infos = workManager.getWorkInfosForUniqueWorkFlow(SCAN_NOW).first()
         val alreadyWaiting = infos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
         if (alreadyWaiting) return
@@ -182,7 +183,7 @@ class WorkScheduler(context: Context, private val settings: SettingsRepository) 
     }
 
     /** Richtet die dauerhafte Hintergrund-Überwachung ein (idempotent). */
-    fun ensureBackgroundWatching() {
+    override fun ensureBackgroundWatching() {
         workManager.enqueueUniquePeriodicWork(
             SCAN_PERIODIC,
             ExistingPeriodicWorkPolicy.KEEP,

@@ -9,7 +9,7 @@ import app.postbuddy.posts.PostPlanner
 import app.postbuddy.posts.PostRules
 import app.postbuddy.posts.SmartCrop
 import app.postbuddy.posts.TikTokFrame
-import app.postbuddy.work.WorkScheduler
+import app.postbuddy.platform.BackgroundJobs
 
 /**
  * Änderungen an einem Post im Editor: Reihenfolge, Fotos tauschen,
@@ -19,7 +19,7 @@ import app.postbuddy.work.WorkScheduler
 class PostEditor(
     private val database: PostBuddyDatabase,
     private val planner: PostPlanner,
-    private val scheduler: WorkScheduler,
+    private val scheduler: BackgroundJobs,
     private val learning: LearningRepository,
 ) {
     private val postDao get() = database.postDao()

@@ -3,6 +3,7 @@ package app.postbuddy.data.folder
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import app.postbuddy.platform.EventFolders
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import androidx.documentfile.provider.DocumentFile
@@ -31,7 +32,7 @@ class PhotoFolderRepository(
     private val context: Context,
     private val settings: SettingsRepository,
     private val database: PostBuddyDatabase,
-) {
+) : EventFolders {
     private val resolver get() = context.contentResolver
     private val photoDao get() = database.photoDao()
 
@@ -44,6 +45,8 @@ class PhotoFolderRepository(
      * dieses zurückgegeben.
      * @return ID des Ereignisses
      */
+    override suspend fun addEvent(folder: String): Long = addEvent(Uri.parse(folder))
+
     suspend fun addEvent(treeUri: Uri): Long = withContext(Dispatchers.IO) {
         resolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         eventDao.byUri(treeUri.toString())?.let { return@withContext it.id }
@@ -57,7 +60,7 @@ class PhotoFolderRepository(
     }
 
     /** Ereignis entfernen (Fotos im Ordner bleiben natürlich unangetastet). */
-    suspend fun removeEvent(eventId: Long) = withContext(Dispatchers.IO) {
+    override suspend fun removeEvent(eventId: Long): Unit = withContext(Dispatchers.IO) {
         val event = eventDao.get(eventId) ?: return@withContext
         eventDao.delete(eventId)
         runCatching {
@@ -70,7 +73,7 @@ class PhotoFolderRepository(
      * Einstellungen). Er wird zum ersten Ereignis; seine Fotos und Analysen
      * bleiben erhalten. Altbestand dort weiterhin nur im eingestellten Zeitraum.
      */
-    suspend fun migrateLegacyFolder() = withContext(Dispatchers.IO) {
+    override suspend fun migrateLegacyFolder(): Unit = withContext(Dispatchers.IO) {
         val current = settings.current()
         val uri = current.folderUri ?: return@withContext
         database.inTransaction {

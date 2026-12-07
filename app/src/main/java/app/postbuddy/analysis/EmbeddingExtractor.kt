@@ -7,7 +7,8 @@ import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.imageembedder.ImageEmbedder
-import java.io.Closeable
+import app.postbuddy.platform.DecodedImage
+import app.postbuddy.platform.ImageEmbedder as ImageEmbedderPort
 
 /**
  * Berechnet ein Bild-Embedding mit MediaPipe (MobileNet V3 Large, in der APK).
@@ -15,7 +16,7 @@ import java.io.Closeable
  * Bilder haben ähnliche Vektoren. Verwendet für Serien/Duplikate und ab
  * Etappe 6 für das persönliche Geschmacksmodell.
  */
-class EmbeddingExtractor(context: Context) : Closeable {
+class EmbeddingExtractor(context: Context) : ImageEmbedderPort {
 
     private val embedder: ImageEmbedder = ImageEmbedder.createFromOptions(
         context,
@@ -31,6 +32,8 @@ class EmbeddingExtractor(context: Context) : Closeable {
             .setQuantize(false)
             .build(),
     )
+
+    override fun embed(image: DecodedImage): FloatArray = embed(image.bitmap)
 
     fun embed(bitmap: Bitmap): FloatArray {
         val result = embedder.embed(BitmapImageBuilder(bitmap).build())

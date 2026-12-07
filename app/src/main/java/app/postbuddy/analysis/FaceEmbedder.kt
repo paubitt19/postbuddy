@@ -8,7 +8,10 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import org.tensorflow.lite.Interpreter
 import java.io.ByteArrayOutputStream
-import java.io.Closeable
+import app.postbuddy.platform.DecodedImage
+import app.postbuddy.platform.FaceEmbedding
+import app.postbuddy.platform.IdentityFace
+import app.postbuddy.platform.FaceEmbedder as FaceEmbedderPort
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -23,7 +26,7 @@ import java.nio.channels.FileChannel
  * Das Modell nimmt zwei Gesichter pro Aufruf (Eingänge img1/img2,
  * NCHW, RGB 0..1) und gibt zwei Embeddings zurück.
  */
-class FaceEmbedder(context: Context) : Closeable {
+class FaceEmbedder(context: Context) : FaceEmbedderPort {
 
     private val interpreter: Interpreter = Interpreter(
         loadModel(context),
@@ -36,14 +39,13 @@ class FaceEmbedder(context: Context) : Closeable {
     private val pixels = IntArray(SIDE * SIDE)
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
 
-    /** Embedding eines Gesichts samt Vorschaubild (gerader Ausschnitt aus dem Foto, JPEG). */
-    class Result(val embedding: FloatArray, val thumbnailJpeg: ByteArray)
+    override fun embed(image: DecodedImage, faces: List<IdentityFace>): List<FaceEmbedding> = embed(image.bitmap, faces)
 
-    fun embed(source: Bitmap, faces: List<FaceAnalyzer.IdentityFace>): List<Result> {
+    fun embed(source: Bitmap, faces: List<IdentityFace>): List<FaceEmbedding> {
         if (faces.isEmpty()) return emptyList()
         val aligned = faces.map { align(source, FaceIdentity.orderLandmarks(it.landmarks)) }
         try {
-            val results = ArrayList<Result>(aligned.size)
+            val results = ArrayList<FaceEmbedding>(aligned.size)
             for (start in aligned.indices step 2) {
                 val a = aligned[start]
                 val b = aligned.getOrElse(start + 1) { a }
@@ -53,9 +55,9 @@ class FaceEmbedder(context: Context) : Closeable {
                     arrayOf<Any>(inputs[0], inputs[1]),
                     mapOf(0 to output),
                 )
-                results += Result(FaceIdentity.normalize(output[0]), thumbnail(source, faces[start].box))
+                results += FaceEmbedding(FaceIdentity.normalize(output[0]), thumbnail(source, faces[start].box))
                 if (start + 1 < aligned.size) {
-                    results += Result(FaceIdentity.normalize(output[1]), thumbnail(source, faces[start + 1].box))
+                    results += FaceEmbedding(FaceIdentity.normalize(output[1]), thumbnail(source, faces[start + 1].box))
                 }
             }
             return results

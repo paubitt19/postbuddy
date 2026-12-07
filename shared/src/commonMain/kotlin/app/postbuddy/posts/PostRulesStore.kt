@@ -1,7 +1,6 @@
 package app.postbuddy.posts
 
-import android.content.Context
-import android.util.Log
+import app.postbuddy.platform.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,9 +9,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Hält die Post-Regeln in filesDir/post_rules.json. */
-class PostRulesStore(context: Context) {
+class PostRulesStore(dir: File) {
 
-    private val file = File(context.filesDir, FILE_NAME)
+    private val file = File(dir, FILE_NAME)
     private val state = MutableStateFlow(load())
 
     val rules: StateFlow<PostRulesConfig> = state.asStateFlow()

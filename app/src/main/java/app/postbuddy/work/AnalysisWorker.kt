@@ -16,6 +16,7 @@ import app.postbuddy.PostBuddyApp
 import app.postbuddy.R
 import app.postbuddy.ai.ModelLoadException
 import app.postbuddy.analysis.PhotoAnalyzer
+import app.postbuddy.analysis.androidPhotoAnalyzer
 import app.postbuddy.analysis.UnsupportedImageException
 import kotlinx.coroutines.CancellationException
 
@@ -110,7 +111,7 @@ class AnalysisWorker(context: Context, params: WorkerParameters) : CoroutineWork
         var done = 0
         var sinceRegroup = 0
         val analyzer = try {
-            PhotoAnalyzer(applicationContext)
+            androidPhotoAnalyzer(applicationContext)
         } catch (e: Throwable) {
             // z. B. Modell oder native Bibliothek lässt sich nicht laden → auf der
             // Startseite anzeigen, damit der Fehler gemeldet werden kann.

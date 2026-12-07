@@ -1,18 +1,15 @@
 package app.postbuddy.ai
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.net.Uri
-import android.util.Log
-import app.postbuddy.analysis.ImageLoader
 import app.postbuddy.data.db.PhotoAiEntity
 import app.postbuddy.data.db.PhotoEntity
 import app.postbuddy.data.settings.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
+import app.postbuddy.platform.Log
+import app.postbuddy.platform.PhotoDecoder
 import java.io.Closeable
+import java.io.File
 
 /** Das Modell ließ sich weder auf GPU noch CPU laden – betrifft alle Fotos. */
 class ModelLoadException(cause: Throwable) : Exception("${cause::class.simpleName}: ${cause.message}", cause)
@@ -26,18 +23,20 @@ class ModelLoadException(cause: Throwable) : Exception("${cause::class.simpleNam
  * gelöscht. Steht er beim nächsten Start noch, nutzt die App nur noch die CPU.
  */
 class AiService(
-    private val context: Context,
     private val settings: SettingsRepository,
     val store: ModelStore,
+    private val decoder: PhotoDecoder,
+    private val engines: VisionEngineLoader,
+    /** Zwischenspeicher von LiteRT-LM (Android: cacheDir). */
+    private val cacheDir: File,
 ) {
     /** Nur ein geladenes Modell gleichzeitig (Analyse-Job oder Test, je 1–3 GB RAM). */
     val gate = Mutex()
 
-    private val loader = ImageLoader(context.contentResolver)
 
     /** Eine Sitzung = Modell einmal laden, viele Fotos bewerten, schließen. */
     inner class Session : Closeable {
-        private var model: VisionModel? = null
+        private var model: VisionEngine? = null
         private var gpuConfirmed = false
 
         val backend: AiBackend? get() = model?.backend
@@ -126,7 +125,7 @@ class AiService(
             model = null
         }
 
-        private suspend fun open(): VisionModel = withContext(Dispatchers.Default) {
+        private suspend fun open(): VisionEngine = withContext(Dispatchers.Default) {
             if (!store.isInstalled()) throw IllegalStateException("Modell nicht installiert")
             var s = settings.current()
             if (s.aiGpuAttemptPending) {
@@ -139,13 +138,13 @@ class AiService(
             if (!s.aiAvoidGpu) {
                 settings.setAiGpuAttemptPending(true)
                 try {
-                    return@withContext VisionModel.open(store.modelFile, context.cacheDir, AiBackend.GPU)
+                    return@withContext engines.open(store.modelFile, cacheDir, AiBackend.GPU)
                 } catch (e: Throwable) {
                     Log.w(TAG, "GPU nicht nutzbar, nehme CPU", e)
                     settings.setAiGpuAttemptPending(false)
                 }
             }
-            VisionModel.open(store.modelFile, context.cacheDir, AiBackend.CPU)
+            engines.open(store.modelFile, cacheDir, AiBackend.CPU)
         }
     }
 
@@ -163,14 +162,11 @@ class AiService(
 
     /** Foto verkleinert laden (längste Kante [IMAGE_SIDE]) und als JPEG übergeben. */
     private suspend fun prepareImage(photo: PhotoEntity): ByteArray = withContext(Dispatchers.IO) {
-        val image = loader.load(Uri.parse(photo.documentUri), photo.kind, IMAGE_SIDE)
+        val image = decoder.load(photo, IMAGE_SIDE)
         try {
-            ByteArrayOutputStream().use { out ->
-                image.bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
-                out.toByteArray()
-            }
+            decoder.jpeg(image, 90)
         } finally {
-            image.bitmap.recycle()
+            decoder.release(image)
         }
     }
 

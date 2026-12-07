@@ -3,6 +3,8 @@ package app.postbuddy
 import android.content.Context
 import app.postbuddy.ai.AiService
 import app.postbuddy.ai.ModelStore
+import app.postbuddy.ai.VisionModel
+import app.postbuddy.analysis.AndroidPhotoDecoder
 import app.postbuddy.analysis.AnalysisRepository
 import app.postbuddy.data.db.PostBuddyDatabase
 import app.postbuddy.data.db.create
@@ -34,7 +36,7 @@ class AppContainer(context: Context) {
     val workScheduler: WorkScheduler by lazy { WorkScheduler(appContext, settingsRepository) }
     val analysisRepository: AnalysisRepository by lazy { AnalysisRepository(database, settingsRepository) }
     val modelStore: ModelStore by lazy { ModelStore(appContext) }
-    val aiService: AiService by lazy { AiService(appContext, settingsRepository, modelStore) }
+    val aiService: AiService by lazy { AiService(settingsRepository, modelStore, AndroidPhotoDecoder(appContext), VisionModel.Loader, appContext.cacheDir) }
     val postRules: PostRulesStore by lazy { PostRulesStore(appContext) }
     val postPlanner: PostPlanner by lazy {
         PostPlanner(database, settingsRepository, analysisRepository, aiService, postRules, learning)

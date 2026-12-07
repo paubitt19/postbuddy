@@ -29,13 +29,18 @@ kotlin {
         androidMain {
             // KSP registriert seine Ausgabe beim neuen Android-KMP-Plugin nicht selbst.
             kotlin.srcDir(layout.buildDirectory.dir("generated/ksp/android/androidMain/kotlin"))
+            // VisionModel.kt: gleicher Code für litertlm-android und litertlm-jvm (gleiche API).
+            kotlin.srcDir("src/litertlm/kotlin")
             dependencies {
                 implementation(libs.androidx.sqlite.framework)
+                implementation(libs.litertlm.android)
                 implementation(libs.androidx.datastore.preferences)
             }
         }
         val desktopMain by getting {
+            kotlin.srcDir("src/litertlm/kotlin")
             dependencies {
+                implementation(libs.litertlm.jvm)
                 implementation(libs.androidx.sqlite.bundled)
             }
         }

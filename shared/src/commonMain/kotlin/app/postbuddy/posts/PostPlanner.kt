@@ -1,6 +1,6 @@
 package app.postbuddy.posts
 
-import android.util.Log
+import app.postbuddy.platform.Log
 import app.postbuddy.data.db.inTransaction
 import app.postbuddy.ai.AiParseException
 import app.postbuddy.ai.AiScoring

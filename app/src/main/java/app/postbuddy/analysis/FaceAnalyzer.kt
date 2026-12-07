@@ -7,7 +7,10 @@ import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.google.mlkit.vision.face.FaceLandmark
 import kotlinx.coroutines.tasks.await
-import java.io.Closeable
+import app.postbuddy.platform.DecodedImage
+import app.postbuddy.platform.FaceDetection as Detection
+import app.postbuddy.platform.FaceDetector
+import app.postbuddy.platform.IdentityFace
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -16,7 +19,7 @@ import kotlin.math.max
  * Erkennt pro Gesicht, wie wahrscheinlich die Augen offen sind, und liefert
  * Augen und Mundwinkel, um Gesichter für "Das bin ich" auszurichten.
  */
-class FaceAnalyzer : Closeable {
+class FaceAnalyzer : FaceDetector {
 
     private val detector = FaceDetection.getClient(
         FaceDetectorOptions.Builder()
@@ -27,15 +30,11 @@ class FaceAnalyzer : Closeable {
             .build(),
     )
 
-    /** Ergebnis: Kennzahlen für die Bewertung + Gesichter zum Wiedererkennen. */
-    class Result(val stats: FaceStats, val identityFaces: List<IdentityFace>)
+    override suspend fun analyze(image: DecodedImage): Detection = analyze(image.bitmap)
 
-    /** Ein Gesicht, groß genug zum Wiedererkennen; [landmarks] siehe [FaceIdentity.orderLandmarks]. */
-    class IdentityFace(val box: Box, val landmarks: FloatArray)
-
-    suspend fun analyze(bitmap: Bitmap): Result {
+    suspend fun analyze(bitmap: Bitmap): Detection {
         val faces = detector.process(InputImage.fromBitmap(bitmap, 0)).await()
-        return Result(stats(bitmap, faces), identityFaces(faces))
+        return Detection(stats(bitmap, faces), identityFaces(faces))
     }
 
     /** Die größten Gesichter mit Augen und Mundwinkeln (höchstens [MAX_IDENTITY_FACES]). */

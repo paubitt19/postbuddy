@@ -25,8 +25,6 @@ class LoadedImage(
     val fromRawPreview: Boolean,
 )
 
-/** Datei kann (sinnvoll) nicht analysiert werden, z. B. RAW ohne brauchbare Vorschau. */
-class UnsupportedImageException(message: String) : Exception(message)
 
 /**
  * Lädt Fotos nur lesend und direkt in kleiner Auflösung (spart Zeit und RAM).

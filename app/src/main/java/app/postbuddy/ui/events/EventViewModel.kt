@@ -89,7 +89,7 @@ class EventViewModel(private val container: AppContainer, private val eventId: L
 
     /** Zugriff verloren → Ordner erneut wählen (gleicher Ordner = gleiches Ereignis). */
     fun onFolderPicked(uri: Uri) = viewModelScope.launch {
-        container.eventCoordinator.onEventFolderPicked(uri)
+        container.eventCoordinator.onEventFolderPicked(uri.toString())
         refreshTick.value++
     }
 

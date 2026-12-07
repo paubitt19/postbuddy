@@ -1,6 +1,5 @@
 package app.postbuddy.ai
 
-import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,8 +12,7 @@ import java.security.MessageDigest
  * (WLAN) oder wird vom Nutzer ausgewählt und hierher kopiert – LiteRT-LM
  * braucht einen echten Dateipfad.
  */
-class ModelStore(context: Context) {
-    private val dir = File(context.filesDir, "models")
+class ModelStore(private val dir: File) {
 
     val modelFile: File get() = File(dir, ModelSpec.FILE_NAME)
     /** Unfertiger Download/Import; wird beim Fortsetzen weiterverwendet. */

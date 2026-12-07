@@ -1,13 +1,12 @@
 package app.postbuddy.domain
 
-import android.net.Uri
 import app.postbuddy.analysis.AnalysisRepository
 import app.postbuddy.data.db.PostBuddyDatabase
 import app.postbuddy.data.db.PostStatus
 import app.postbuddy.posts.PostPlanner
-import app.postbuddy.data.folder.PhotoFolderRepository
+import app.postbuddy.platform.EventFolders
 import app.postbuddy.data.settings.SettingsRepository
-import app.postbuddy.work.WorkScheduler
+import app.postbuddy.platform.BackgroundJobs
 
 /**
  * Verbindet Ereignis-Ordner, Einstellungen und Hintergrund-Jobs (Scan,
@@ -16,15 +15,15 @@ import app.postbuddy.work.WorkScheduler
  */
 class EventCoordinator(
     private val settings: SettingsRepository,
-    private val folderRepository: PhotoFolderRepository,
-    private val scheduler: WorkScheduler,
+    private val folderRepository: EventFolders,
+    private val scheduler: BackgroundJobs,
     private val analysisRepository: AnalysisRepository,
     private val database: PostBuddyDatabase,
     private val planner: PostPlanner,
 ) {
     /** Neuer Ereignis-Ordner gewählt → Ereignis anlegen, Überwachung starten, sofort scannen. */
-    suspend fun onEventFolderPicked(uri: Uri): Long {
-        val id = folderRepository.addEvent(uri)
+    suspend fun onEventFolderPicked(folder: String): Long {
+        val id = folderRepository.addEvent(folder)
         scheduler.ensureBackgroundWatching()
         scheduler.requestScan()
         return id

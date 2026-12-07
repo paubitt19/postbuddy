@@ -10,14 +10,9 @@ import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.ResponseFormat
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
-import java.io.Closeable
 import java.io.File
 
-/** Womit das Modell rechnet. */
-enum class AiBackend { GPU, CPU }
 
-/** Ergebnis einer Bewertung inkl. Rohantwort (zur Fehlersuche). */
-data class AiEvaluation(val output: AiOutput, val raw: String, val durationMs: Long)
 
 /**
  * Dünne Hülle um LiteRT-LM. Laden dauert einige Sekunden und belegt
@@ -26,13 +21,13 @@ data class AiEvaluation(val output: AiOutput, val raw: String, val durationMs: L
  */
 class VisionModel private constructor(
     private val engine: Engine,
-    val backend: AiBackend,
-) : Closeable {
+    override val backend: AiBackend,
+) : VisionEngine {
 
     /** Wird abgeschaltet, falls die Laufzeit die erzwungene JSON-Ausgabe nicht kann. */
     private var useResponseFormat = true
 
-    fun evaluate(jpeg: ByteArray, language: CaptionLanguage): AiEvaluation {
+    override fun evaluate(jpeg: ByteArray, language: CaptionLanguage): AiEvaluation {
         val start = System.currentTimeMillis()
         val raw = try {
             ask(jpeg, language, useResponseFormat)
@@ -90,7 +85,7 @@ class VisionModel private constructor(
      * Reine Textanfrage (ohne Bild), z. B. Post-Captions aus den
      * Bildbeschreibungen. Etwas höhere Temperatur: Texte sollen lebendig sein.
      */
-    fun generateText(system: String, prompt: String, schema: String, noSchema: Boolean = false): Pair<String, Long> {
+    override fun generateText(system: String, prompt: String, schema: String, noSchema: Boolean): Pair<String, Long> {
         val start = System.currentTimeMillis()
         fun run(withSchema: Boolean): String {
             val config = ConversationConfig(
@@ -123,13 +118,16 @@ class VisionModel private constructor(
 
     override fun close() = engine.close()
 
-    companion object {
+    /** Lädt über LiteRT-LM (Android: litertlm-android, Mac: litertlm-jvm; gleiche API). */
+    companion object Loader : VisionEngineLoader {
+        override fun open(modelFile: File, cacheDir: File, backend: AiBackend): VisionEngine = load(modelFile, cacheDir, backend)
+
         const val MAX_OUTPUT_TOKENS = 800
         const val MAX_TEXT_OUTPUT_TOKENS = 700
         private const val MAX_TOKENS = 2048
 
         /** Lädt das Modell auf dem gewünschten Rechenwerk (wirft bei Fehlern). */
-        fun open(modelFile: File, cacheDir: File, backend: AiBackend): VisionModel {
+        fun load(modelFile: File, cacheDir: File, backend: AiBackend): VisionModel {
             val b = when (backend) {
                 AiBackend.GPU -> Backend.GPU()
                 AiBackend.CPU -> Backend.CPU()

@@ -88,7 +88,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Neues Ereignis aus einem Ordner; [onCreated] bekommt seine ID (zum Öffnen). */
     fun onFolderPicked(uri: Uri, onCreated: (Long) -> Unit) = viewModelScope.launch {
-        onCreated(container.eventCoordinator.onEventFolderPicked(uri))
+        onCreated(container.eventCoordinator.onEventFolderPicked(uri.toString()))
     }
 
     fun scanNow() = viewModelScope.launch { container.eventCoordinator.rescan() }
