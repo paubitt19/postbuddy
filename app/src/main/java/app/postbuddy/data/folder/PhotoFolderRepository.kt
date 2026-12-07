@@ -6,7 +6,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import androidx.documentfile.provider.DocumentFile
-import androidx.room.withTransaction
+import app.postbuddy.data.db.inTransaction
 import app.postbuddy.data.db.EventEntity
 import app.postbuddy.data.db.PhotoEntity
 import app.postbuddy.data.db.PostBuddyDatabase
@@ -73,7 +73,7 @@ class PhotoFolderRepository(
     suspend fun migrateLegacyFolder() = withContext(Dispatchers.IO) {
         val current = settings.current()
         val uri = current.folderUri ?: return@withContext
-        database.withTransaction {
+        database.inTransaction {
             val id = eventDao.byUri(uri.toString())?.id ?: eventDao.insert(
                 EventEntity(
                     treeUri = uri.toString(),
@@ -130,7 +130,7 @@ class PhotoFolderRepository(
             var added = 0
             var changed = 0
             var missing = 0
-            database.withTransaction {
+            database.inTransaction {
                 val index = photoDao.loadIndex().associateBy { it.documentUri }
                 val seen = HashSet<String>(files.size)
                 val toInsert = ArrayList<PhotoEntity>()

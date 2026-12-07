@@ -5,6 +5,7 @@ import app.postbuddy.ai.AiService
 import app.postbuddy.ai.ModelStore
 import app.postbuddy.analysis.AnalysisRepository
 import app.postbuddy.data.db.PostBuddyDatabase
+import app.postbuddy.data.db.create
 import app.postbuddy.data.folder.PhotoFolderRepository
 import app.postbuddy.data.settings.SettingsRepository
 import app.postbuddy.domain.EventCoordinator

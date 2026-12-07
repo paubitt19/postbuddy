@@ -1,6 +1,6 @@
 package app.postbuddy.domain
 
-import androidx.room.withTransaction
+import app.postbuddy.data.db.inTransaction
 import app.postbuddy.data.db.PostBuddyDatabase
 import app.postbuddy.data.db.PostPhotoEntity
 import app.postbuddy.learning.FeedbackSource
@@ -125,10 +125,10 @@ class PostEditor(
 
     /** @return true, wenn sich etwas geändert hat */
     private suspend fun edit(postId: Long, change: (List<PostPhotoEntity>) -> List<PostPhotoEntity>): Boolean =
-        database.withTransaction {
+        database.inTransaction {
             val photos = postDao.rawPhotos(postId)
             val changed = change(photos).mapIndexed { i, p -> p.copy(postId = postId, position = i) }
-            if (changed == photos) return@withTransaction false
+            if (changed == photos) return@inTransaction false
             postDao.replacePhotos(postId, changed)
             postDao.setEdited(postId, true)
             true

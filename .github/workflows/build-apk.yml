@@ -65,7 +65,7 @@ jobs:
           PB_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
           PB_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           PB_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon :core:test testReleaseUnitTest assembleRelease -PversionCode=${{ steps.version.outputs.code }}
+        run: ./gradlew --no-daemon :core:test :shared:desktopTest testReleaseUnitTest assembleRelease -PversionCode=${{ steps.version.outputs.code }}
 
       - name: APK prüfen
         run: |

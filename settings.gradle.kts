@@ -18,3 +18,5 @@ rootProject.name = "PostBuddy"
 include(":app")
 // Plattformunabhängige Logik (Bewertung, Posts, Prompts): gemeinsam für Android und die Mac-Version.
 include(":core")
+// Gemeinsamer Code für Android und Mac (Kotlin Multiplatform): Datenbank, Einstellungen, Lernen, Texte.
+include(":shared")

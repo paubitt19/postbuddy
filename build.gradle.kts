@@ -1,8 +1,11 @@
-// Root-Build: Plugins werden hier nur deklariert, angewendet in :app und :core.
+// Root-Build: Plugins werden hier nur deklariert, angewendet in :app, :core und :shared.
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.kotlin.multiplatform) apply false
+    alias(libs.plugins.android.kmp.library) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.androidx.room) apply false
 }

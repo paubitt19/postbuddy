@@ -1,7 +1,7 @@
 package app.postbuddy.posts
 
 import android.util.Log
-import androidx.room.withTransaction
+import app.postbuddy.data.db.inTransaction
 import app.postbuddy.ai.AiParseException
 import app.postbuddy.ai.AiScoring
 import app.postbuddy.ai.AiService
@@ -85,7 +85,7 @@ class PostPlanner(
         val rowById = pool.associateBy { it.photoId }
         val now = System.currentTimeMillis()
 
-        database.withTransaction {
+        database.inTransaction {
             // Fertige Captions gleich gebliebener Posts weiterverwenden.
             val oldPosts = postDao.suggested(event.id, platform)
             val oldTexts = oldPosts.filter { it.hasCaptions }.associateBy { it.signature }

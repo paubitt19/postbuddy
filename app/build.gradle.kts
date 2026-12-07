@@ -2,7 +2,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
 }
 
 // ---------------------------------------------------------------------------
@@ -92,13 +91,8 @@ tasks.withType<Test>().configureEach {
     System.getenv("PB_CALIB_DIR")?.let { environment("PB_CALIB_DIR", it) }
 }
 
-ksp {
-    // Room exportiert sein Schema, damit spätere Migrationen nachvollziehbar sind.
-    arg("room.schemaLocation", "$projectDir/schemas")
-}
-
 dependencies {
-    implementation(project(":core"))
+    implementation(project(":shared")) // Datenbank, Lernen, Texte; bringt :core mit
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -114,9 +108,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
 
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)

@@ -1,6 +1,6 @@
 package app.postbuddy.analysis
 
-import androidx.room.withTransaction
+import app.postbuddy.data.db.inTransaction
 import app.postbuddy.ai.AiCandidates
 import app.postbuddy.ai.AiPrompt
 import app.postbuddy.ai.AiScoring
@@ -60,7 +60,7 @@ class AnalysisRepository(
         val me = settings.current().meVector()
         val hasMe = FaceIdentity.containsMe(result.faces.map { EmbeddingCodec.decode(it.embedding) }, me)
         val analysis = result.analysis
-        database.withTransaction {
+        database.inTransaction {
             // Ein vorhandenes KI-Urteil bleibt gültig und fließt in den Gesamtwert ein.
             val ai = dao.ai(analysis.photoId)
             dao.upsert(
@@ -96,7 +96,7 @@ class AnalysisRepository(
             val batch = dao.outdatedScores(TechnicalScoring.VERSION, 200)
             if (batch.isEmpty()) break
             val ai = dao.aiFor(batch.map { it.photoId }).associateBy { it.photoId }
-            database.withTransaction {
+            database.inTransaction {
                 for (a in batch) {
                     val s = TechnicalScoring.score(a.toRawMetrics(), a.toFaceStats(), a.fromRawPreview)
                     val final = AiScoring.finalScore(s.total, ai[a.photoId]?.scores())
@@ -123,7 +123,7 @@ class AnalysisRepository(
                     it.rated,
                 ) },
         )
-        database.withTransaction {
+        database.inTransaction {
             for (row in rows) {
                 val a = assignments[row.photoId] ?: continue
                 if (a.groupId != row.groupId || a.isBest != row.isGroupBest || a.groupSize != row.groupSize) {
@@ -158,9 +158,9 @@ class AnalysisRepository(
     suspend fun bestPhoto(): PhotoEntity? = dao.bestPhoto()
 
     /** KI-Urteil speichern und den Gesamtwert des Fotos neu berechnen. */
-    suspend fun saveAi(ai: PhotoAiEntity) = database.withTransaction {
+    suspend fun saveAi(ai: PhotoAiEntity) = database.inTransaction {
         dao.upsertAi(ai)
-        val technical = dao.technicalScore(ai.photoId) ?: return@withTransaction
+        val technical = dao.technicalScore(ai.photoId) ?: return@inTransaction
         dao.setFinalScore(ai.photoId, AiScoring.finalScore(technical, ai.scores()))
     }
 
@@ -221,7 +221,7 @@ class AnalysisRepository(
                 .filterValues { faces -> FaceIdentity.containsMe(faces.map { EmbeddingCodec.decode(it.embedding) }, me) }
                 .keys
         }
-        database.withTransaction {
+        database.inTransaction {
             dao.clearHasMe()
             for (id in withMe) dao.setHasMe(id, true)
         }

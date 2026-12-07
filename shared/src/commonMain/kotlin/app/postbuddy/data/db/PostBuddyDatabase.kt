@@ -1,18 +1,21 @@
 package app.postbuddy.data.db
 
-import android.content.Context
 import androidx.room.AutoMigration
+import androidx.room.ConstructedBy
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
+import androidx.room.immediateTransaction
 import androidx.room.migration.AutoMigrationSpec
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room.useWriterConnection
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 /**
  * Zentrale lokale Datenbank.
  *
  * Jede Schemaänderung bekommt eine echte Migration (hier: automatische
- * Room-Migrationen anhand der exportierten Schemas in app/schemas), damit
+ * Room-Migrationen anhand der exportierten Schemas in shared/schemas), damit
  * Analyse- und Lerndaten bei App-Updates nie verloren gehen.
  *
  * Versionen:
@@ -42,6 +45,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         AutoMigration(from = 9, to = 10),
     ],
 )
+@ConstructedBy(PostBuddyDatabaseConstructor::class)
 abstract class PostBuddyDatabase : RoomDatabase() {
     abstract fun photoDao(): PhotoDao
     abstract fun analysisDao(): AnalysisDao
@@ -51,14 +55,26 @@ abstract class PostBuddyDatabase : RoomDatabase() {
 
     /** Bisherige Fotos: Gesamtwert = technischer Score, bis die KI sie bewertet hat. */
     class Migration3To4 : AutoMigrationSpec {
-        override fun onPostMigrate(db: SupportSQLiteDatabase) {
-            db.execSQL("UPDATE photo_analysis SET final_score = technical_score WHERE final_score < 0")
+        override fun onPostMigrate(connection: SQLiteConnection) {
+            connection.execSQL("UPDATE photo_analysis SET final_score = technical_score WHERE final_score < 0")
         }
     }
 
+    /** Plattform-Bausteine (Android: Context, Mac: Dateipfad) liegen in androidMain/desktopMain. */
     companion object {
-        fun create(context: Context): PostBuddyDatabase =
-            Room.databaseBuilder(context, PostBuddyDatabase::class.java, "postbuddy.db")
-                .build()
+        const val FILE_NAME = "postbuddy.db"
     }
 }
+
+/** Von Room erzeugt (KSP), je Plattform. */
+@Suppress("KotlinNoActualForExpect")
+expect object PostBuddyDatabaseConstructor : RoomDatabaseConstructor<PostBuddyDatabase> {
+    override fun initialize(): PostBuddyDatabase
+}
+
+/**
+ * Ersatz für Androids `withTransaction`: alles im Block läuft in einer Schreib-Transaktion,
+ * auch die DAO-Aufrufe darin.
+ */
+suspend fun <R> PostBuddyDatabase.inTransaction(block: suspend () -> R): R =
+    useWriterConnection { transactor -> transactor.immediateTransaction { block() } }
