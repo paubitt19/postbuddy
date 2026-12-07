@@ -77,7 +77,7 @@ class PhotoFolderRepository(
             val id = eventDao.byUri(uri.toString())?.id ?: eventDao.insert(
                 EventEntity(
                     treeUri = uri.toString(),
-                    name = current.folderName ?: displayNameOf(uri) ?: "Fotos",
+                    name = current.folderName ?: displayNameOf(Uri.parse(uri)) ?: "Fotos",
                     createdAt = current.lastScanAt ?: System.currentTimeMillis(),
                     lastScanAt = current.lastScanAt,
                     analyzeAll = false,

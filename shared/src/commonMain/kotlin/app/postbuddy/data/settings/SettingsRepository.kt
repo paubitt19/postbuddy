@@ -1,7 +1,5 @@
 package app.postbuddy.data.settings
 
-import android.content.Context
-import android.net.Uri
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -9,13 +7,16 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import app.postbuddy.ai.CaptionLanguage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+/** Dateiname des Einstellungs-Speichers (Android: wie bisher "settings"). */
+const val SETTINGS_STORE_NAME = "settings"
+
+/** Sprache des Betriebssystems (Android: Systemsprache, nicht die umstellbare App-Sprache). */
+expect fun systemLanguage(): String
 
 /** Unveränderlicher Schnappschuss aller App-Einstellungen. */
 data class AppSettings(
@@ -23,7 +24,7 @@ data class AppSettings(
      * Früherer einzelner Fotoordner (bis 0.1.13). Wird beim Start in ein
      * Ereignis umgewandelt und danach gelöscht.
      */
-    val folderUri: Uri? = null,
+    val folderUri: String? = null,
     /** Anzeigename des Ordners (zum Zeitpunkt der Auswahl gemerkt). */
     val folderName: String? = null,
     val includeSubfolders: Boolean = true,
@@ -64,7 +65,7 @@ data class AppSettings(
 ) {
     /** Dein Gesichts-Embedding, oder null. */
     fun meVector(): FloatArray? = meEmbedding?.let {
-        app.postbuddy.analysis.EmbeddingCodec.decode(android.util.Base64.decode(it, android.util.Base64.NO_WRAP))
+        app.postbuddy.analysis.EmbeddingCodec.decode(java.util.Base64.getDecoder().decode(it))
     }
 
     /** Untergrenze für das Dateidatum des Altbestands (epoch millis). */
@@ -77,9 +78,7 @@ data class AppSettings(
 
         /** Nach der Systemsprache, nicht nach der (umstellbaren) App-Sprache. */
         fun defaultCaptionLanguage(): CaptionLanguage {
-            val system = android.content.res.Resources.getSystem().configuration.locales
-            val language = if (system.isEmpty) java.util.Locale.getDefault().language else system[0].language
-            return if (language == "de") CaptionLanguage.DE else CaptionLanguage.EN
+            return if (systemLanguage() == "de") CaptionLanguage.DE else CaptionLanguage.EN
         }
     }
 }
@@ -88,7 +87,7 @@ data class AppSettings(
  * Kleine Einstellungen liegen in DataStore (Key-Value). Größere strukturierte
  * Daten (Scores, Entscheidungen, Post-Historie) liegen in Room.
  */
-class SettingsRepository(private val context: Context) {
+class SettingsRepository(private val store: DataStore<Preferences>) {
 
     private object Keys {
         val FOLDER_URI = stringPreferencesKey("folder_uri")
@@ -108,9 +107,9 @@ class SettingsRepository(private val context: Context) {
         val AI_FAILURE_RETRY = intPreferencesKey("ai_failure_retry")
     }
 
-    val settings: Flow<AppSettings> = context.settingsDataStore.data.map { p ->
+    val settings: Flow<AppSettings> = store.data.map { p ->
         AppSettings(
-            folderUri = p[Keys.FOLDER_URI]?.let(Uri::parse),
+            folderUri = p[Keys.FOLDER_URI],
             folderName = p[Keys.FOLDER_NAME],
             includeSubfolders = p[Keys.INCLUDE_SUBFOLDERS] ?: true,
             heavyWorkOnlyWhileCharging = p[Keys.HEAVY_ONLY_CHARGING] ?: true,
@@ -129,63 +128,62 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun current(): AppSettings = settings.first()
 
-    suspend fun setFolder(uri: Uri, name: String?) = context.settingsDataStore.edit {
-        it[Keys.FOLDER_URI] = uri.toString()
+    suspend fun setFolder(uri: String, name: String?) = store.edit {
+        it[Keys.FOLDER_URI] = uri
         if (name != null) it[Keys.FOLDER_NAME] = name else it.remove(Keys.FOLDER_NAME)
         it.remove(Keys.LAST_SCAN_AT)
     }
 
     /** Früheren einzelnen Fotoordner vergessen (ist jetzt ein Ereignis). */
-    suspend fun clearLegacyFolder() = context.settingsDataStore.edit {
+    suspend fun clearLegacyFolder() = store.edit {
         it.remove(Keys.FOLDER_URI)
         it.remove(Keys.FOLDER_NAME)
         it.remove(Keys.LAST_SCAN_AT)
     }
 
     suspend fun setIncludeSubfolders(value: Boolean) =
-        context.settingsDataStore.edit { it[Keys.INCLUDE_SUBFOLDERS] = value }
+        store.edit { it[Keys.INCLUDE_SUBFOLDERS] = value }
 
     suspend fun setHeavyWorkOnlyWhileCharging(value: Boolean) =
-        context.settingsDataStore.edit { it[Keys.HEAVY_ONLY_CHARGING] = value }
+        store.edit { it[Keys.HEAVY_ONLY_CHARGING] = value }
 
     suspend fun setAnalysisWindowDays(value: Int) =
-        context.settingsDataStore.edit { it[Keys.ANALYSIS_WINDOW_DAYS] = value }
+        store.edit { it[Keys.ANALYSIS_WINDOW_DAYS] = value }
 
     suspend fun setAiEnabled(value: Boolean) =
-        context.settingsDataStore.edit { it[Keys.AI_ENABLED] = value }
+        store.edit { it[Keys.AI_ENABLED] = value }
 
-    suspend fun setLearnPhotos(value: Boolean) = context.settingsDataStore.edit { it[Keys.LEARN_PHOTOS] = value }
+    suspend fun setLearnPhotos(value: Boolean) = store.edit { it[Keys.LEARN_PHOTOS] = value }
 
-    suspend fun setLearnCaptions(value: Boolean) = context.settingsDataStore.edit { it[Keys.LEARN_CAPTIONS] = value }
+    suspend fun setLearnCaptions(value: Boolean) = store.edit { it[Keys.LEARN_CAPTIONS] = value }
 
-    suspend fun resetLearning(now: Long = System.currentTimeMillis()) = context.settingsDataStore.edit { it[Keys.LEARN_SINCE] = now }
+    suspend fun resetLearning(now: Long = System.currentTimeMillis()) = store.edit { it[Keys.LEARN_SINCE] = now }
 
     suspend fun setCaptionLanguage(value: CaptionLanguage) =
-        context.settingsDataStore.edit { it[Keys.CAPTION_LANGUAGE] = value.code }
+        store.edit { it[Keys.CAPTION_LANGUAGE] = value.code }
 
     suspend fun setAiAvoidGpu(value: Boolean) =
-        context.settingsDataStore.edit { it[Keys.AI_AVOID_GPU] = value }
+        store.edit { it[Keys.AI_AVOID_GPU] = value }
 
     suspend fun setAiGpuAttemptPending(value: Boolean) =
-        context.settingsDataStore.edit { it[Keys.AI_GPU_ATTEMPT] = value }
+        store.edit { it[Keys.AI_GPU_ATTEMPT] = value }
 
     /** Dein Gesichts-Embedding speichern; null = "Das bin ich" zurücksetzen. */
-    suspend fun setMeEmbedding(value: FloatArray?) = context.settingsDataStore.edit {
+    suspend fun setMeEmbedding(value: FloatArray?) = store.edit {
         if (value == null) {
             it.remove(Keys.ME_EMBEDDING)
         } else {
-            it[Keys.ME_EMBEDDING] = android.util.Base64.encodeToString(
-                app.postbuddy.analysis.EmbeddingCodec.encode(value), android.util.Base64.NO_WRAP,
-            )
+            it[Keys.ME_EMBEDDING] = // Gleiches Format wie früher android.util.Base64 mit NO_WRAP (Standard-Alphabet, mit Padding).
+                java.util.Base64.getEncoder().encodeToString(app.postbuddy.analysis.EmbeddingCodec.encode(value))
         }
     }
 
     /** Stand, bis zu dem gescheiterte KI-Bewertungen automatisch neu versucht wurden. */
-    suspend fun aiFailureRetry(): Int = context.settingsDataStore.data.first()[Keys.AI_FAILURE_RETRY] ?: 0
+    suspend fun aiFailureRetry(): Int = store.data.first()[Keys.AI_FAILURE_RETRY] ?: 0
 
     suspend fun setAiFailureRetry(value: Int) =
-        context.settingsDataStore.edit { it[Keys.AI_FAILURE_RETRY] = value }
+        store.edit { it[Keys.AI_FAILURE_RETRY] = value }
 
     suspend fun setLastScanAt(value: Long) =
-        context.settingsDataStore.edit { it[Keys.LAST_SCAN_AT] = value }
+        store.edit { it[Keys.LAST_SCAN_AT] = value }
 }

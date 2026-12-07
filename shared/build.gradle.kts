@@ -23,6 +23,7 @@ kotlin {
             api(project(":core"))
             api(libs.androidx.room.runtime)
             api(libs.kotlinx.coroutines.core)
+            api(libs.androidx.datastore.preferences.core)
             implementation(libs.gson)
         }
         androidMain {
@@ -30,6 +31,7 @@ kotlin {
             kotlin.srcDir(layout.buildDirectory.dir("generated/ksp/android/androidMain/kotlin"))
             dependencies {
                 implementation(libs.androidx.sqlite.framework)
+                implementation(libs.androidx.datastore.preferences)
             }
         }
         val desktopMain by getting {
