@@ -1,0 +1,30 @@
+# Prüft jeden Branch außer main und ccr-* (die baut build-apk.yml): Tests und Debug-APK.
+# Braucht keine Signing-Secrets, läuft also auch in Forks.
+name: Check
+
+on:
+  push:
+    branches-ignore: [main, "ccr-*", mac-spike]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Tests und Debug-APK
+        run: ./gradlew --no-daemon :core:test testDebugUnitTest assembleDebug

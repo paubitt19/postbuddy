@@ -30,7 +30,13 @@ Beim ersten Mal fragt Android, ob der Browser Apps installieren darf. Das musst 
 
 Kotlin, Jetpack Compose (Material 3), MVVM, Room, DataStore, WorkManager, Coil.
 
+Zwei Module: `core` enthält die plattformunabhängige Logik als reines Kotlin/JVM (Messwerte,
+Scoring, Serien, „Das bin ich“, Geschmacksmodell, Post-Zusammenstellung, Post-Check, Zuschnitt,
+TikTok-Rahmen, KI-Prompt und -Auswertung) samt Tests. `app` ist die Android-App und nutzt `core`.
+Die geplante Mac-Version (Compose Desktop) baut auf demselben `core` auf.
+
 ```
+core/src/main/kotlin/app/postbuddy/   ai/, analysis/, learning/, posts/, data/folder/ (gleiche Pakete wie in app)
 app/src/main/java/app/postbuddy/
 ├── PostBuddyApp.kt / AppContainer.kt   App-Start und manuelle Dependency Injection
 ├── MainActivity.kt
@@ -185,11 +191,11 @@ nutzt dieselben Fotos in derselben Reihenfolge als Foto-Slideshow (1080×1920, h
 
 ```bash
 ./gradlew assembleDebug          # Debug-APK (parallel zur Release-Version installierbar)
-./gradlew testDebugUnitTest      # Unit-Tests
+./gradlew :core:test testDebugUnitTest   # Unit-Tests (Kern und App)
 ```
 
 Zum Kalibrieren an eigenen Fotos (nur lokal, Fotos nie ins Repository): Bilder als PPM in einen
-Ordner legen und `PB_CALIB_DIR=/pfad ./gradlew testDebugUnitTest --tests '*CalibrationTest*' -i`
+Ordner legen und `PB_CALIB_DIR=/pfad ./gradlew :core:test --tests '*CalibrationTest*' -i`
 ausführen. Die Ausgabe zeigt Messwerte und Scores je Bild.
 
 Signierte Release-Builds entstehen in GitHub Actions (`.github/workflows/build-apk.yml`).

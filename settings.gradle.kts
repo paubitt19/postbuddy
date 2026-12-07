@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "PostBuddy"
 include(":app")
+// Plattformunabhängige Logik (Bewertung, Posts, Prompts): gemeinsam für Android und die Mac-Version.
+include(":core")
