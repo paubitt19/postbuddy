@@ -20,7 +20,7 @@ concurrency:
 jobs:
   dmg:
     if: github.ref_name != 'mac-spike'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
