@@ -1,40 +1,40 @@
-I0000 00:00:1796696573.025347   67748 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
-INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=1, num_signatures=1
-INFO: [magic_number_utils.cc:109]   signature=<placeholder signature>, subgraph_index=0, num_tensors=5, num_inputs=3, num_outputs=1, num_ops=2
+INFO: [magic_number_utils.cc:109]   signature=eoa, subgraph_index=0, num_tensors=1, num_inputs=0, num_outputs=1, num_ops=0
 INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
 INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
 INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
-I0000 00:00:1796696573.040307   67748 delegate_webgpu.cc:758] # of threads to upload weights = 0
-I0000 00:00:1796696573.040323   67748 delegate_webgpu.cc:766] # of threads to compile kernels = 0
-I0000 00:00:1796696573.040398   67748 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
-I0000 00:00:1796696573.040402   67748 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
-W0000 00:00:1796696592.804321   63847 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
-W0000 00:00:1796696597.187573   63852 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+INFO: [compiled_model.cc:2092] Tracked constant output tensor eoa_embedding with locked address
 INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=1, num_signatures=1
-INFO: [magic_number_utils.cc:109]   signature=<placeholder signature>, subgraph_index=0, num_tensors=3, num_inputs=1, num_outputs=1, num_ops=1
+INFO: [magic_number_utils.cc:109]   signature=per_layer_embedder, subgraph_index=0, num_tensors=83, num_inputs=1, num_outputs=1, num_ops=42
 INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
 INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
 INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
-I0000 00:00:1796696598.513997   67748 delegate_webgpu.cc:758] # of threads to upload weights = 0
-I0000 00:00:1796696598.514024   67748 delegate_webgpu.cc:766] # of threads to compile kernels = 0
-I0000 00:00:1796696598.514368   67748 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
-I0000 00:00:1796696598.514385   67748 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
-INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=1, num_signatures=1
-INFO: [magic_number_utils.cc:109]   signature=<placeholder signature>, subgraph_index=0, num_tensors=5, num_inputs=3, num_outputs=1, num_ops=2
+INFO: [environment.cc:36] Creating LiteRT environment with options
+WARNING: [npu_registry.cc:34] NPU accelerator could not be loaded and registered: kLiteRtStatusErrorNotFound.
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x600000d811a0, name=GPU WebGPU
+INFO: [gpu_registry.cc:121] Statically linked GPU accelerator registered.
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x600000d81260, name=CpuAccelerator
+INFO: [cpu_registry.cc:73] XNNPACK CPU accelerator registered.
+INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=339, num_signatures=3
+INFO: [magic_number_utils.cc:109]   signature=vision_140, subgraph_index=0, num_tensors=1729, num_inputs=2, num_outputs=2, num_ops=1477
+INFO: [magic_number_utils.cc:109]   signature=vision_280, subgraph_index=1, num_tensors=1729, num_inputs=2, num_outputs=2, num_ops=1477
+INFO: [magic_number_utils.cc:109]   signature=vision_70, subgraph_index=2, num_tensors=1729, num_inputs=2, num_outputs=2, num_ops=1477
 INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
 INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
 INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
-I0000 00:00:1796696598.525944   67748 delegate_webgpu.cc:758] # of threads to upload weights = 0
-I0000 00:00:1796696598.525973   67748 delegate_webgpu.cc:766] # of threads to compile kernels = 0
-I0000 00:00:1796696598.526079   67748 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
-I0000 00:00:1796696598.526084   67748 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600000b8b7e0, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600000b8df80, name=GPU WebGPU
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600000b147e0, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600000b146c0, name=GPU WebGPU
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/tests-1796696467132.json
+INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=3, num_signatures=3
+INFO: [magic_number_utils.cc:109]   signature=vision_adapter_140, subgraph_index=0, num_tensors=21, num_inputs=1, num_outputs=1, num_ops=15
+INFO: [magic_number_utils.cc:109]   signature=vision_adapter_280, subgraph_index=1, num_tensors=21, num_inputs=1, num_outputs=1, num_ops=15
+INFO: [magic_number_utils.cc:109]   signature=vision_adapter_70, subgraph_index=2, num_tensors=21, num_inputs=1, num_outputs=1, num_ops=15
+INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
+INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
+INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
+W0000 00:00:1796711792.347572   18535 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600000c99b60, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600000c99aa0, name=GPU WebGPU
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600000d81260, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600000d811a0, name=GPU WebGPU
 
 [Incubating] Problems report is available at: file:///Users/runner/work/postbuddy/postbuddy/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 30s
-30 actionable tasks: 12 executed, 18 up-to-date
+BUILD SUCCESSFUL in 5m 39s
+33 actionable tasks: 33 executed

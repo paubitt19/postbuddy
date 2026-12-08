@@ -1,4 +1,4 @@
-run=5 sha=27ba2676a02d4c65f6b0ad9029e536b237c5512f
-vision=success visioncheck=success photos=success
-tests=success dmg=success release=success
-release_url=https://github.com/paubitt19/postbuddy/releases/tag/mac-dev-5
+run=7 sha=13a1be8cadc406f7b74117481fdd8da9425f9ecd
+vision=skipped visioncheck=skipped photos=skipped
+tests=success dmg=skipped release=skipped
+release_url=
