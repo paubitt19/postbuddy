@@ -1,0 +1,40 @@
+INFO: [magic_number_utils.cc:109]   signature=vision_70, subgraph_index=2, num_tensors=1729, num_inputs=2, num_outputs=2, num_ops=1477
+INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
+INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
+INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
+INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=3, num_signatures=3
+INFO: [magic_number_utils.cc:109]   signature=vision_adapter_140, subgraph_index=0, num_tensors=21, num_inputs=1, num_outputs=1, num_ops=15
+INFO: [magic_number_utils.cc:109]   signature=vision_adapter_280, subgraph_index=1, num_tensors=21, num_inputs=1, num_outputs=1, num_ops=15
+INFO: [magic_number_utils.cc:109]   signature=vision_adapter_70, subgraph_index=2, num_tensors=21, num_inputs=1, num_outputs=1, num_ops=15
+INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
+INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
+INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
+W0000 00:00:1796694473.509558   48749 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+> Task :desktopApp:test
+
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x6000029be640, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x6000029be580, name=GPU WebGPU
+libc++abi: terminating due to uncaught exception of type onnxruntime::OnnxRuntimeException: /Users/cloudtest/vss/_work/1/s/include/onnxruntime/core/common/logging/logging.h:412 static const Logger &onnxruntime::logging::LoggingManager::DefaultLogger() Attempt to use DefaultLogger but none has been registered.
+
+
+> Task :desktopApp:test FAILED
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/tests-1796694433021.json
+
+[Incubating] Problems report is available at: file:///Users/runner/work/postbuddy/postbuddy/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':desktopApp:test'.
+> Process 'Gradle Test Executor 3' finished with non-zero exit value 134
+  This problem might be caused by incorrect test process configuration.
+  For more on test execution, please refer to https://docs.gradle.org/8.14.3/userguide/java_testing.html#sec:test_execution in the Gradle documentation.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 2s
+30 actionable tasks: 12 executed, 18 up-to-date
