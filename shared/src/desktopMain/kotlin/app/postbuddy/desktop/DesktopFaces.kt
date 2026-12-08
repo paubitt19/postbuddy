@@ -144,9 +144,13 @@ class DesktopFaceDetector(private val helper: File?) : FaceDetector {
         private const val MAX_IDENTITY_FACES = 6
         private const val MAX_IDENTITY_YAW = 40f
 
-        /** Vorläufig (Mac-Spike): offene Augen ≈ 0,25–0,4, geschlossene < 0,12. */
-        private const val OPEN_RATIO_CLOSED = 0.10f
-        private const val OPEN_RATIO_OPEN = 0.30f
+        /**
+         * Augenkontur Höhe/Breite aus Apple Vision, kalibriert an 35 echten Porträts (Fuji, frontal):
+         * offene Augen 0,29–0,52 (Mittel beider Augen ≥ 0,31), halb geschlossene ≈ 0,19.
+         * Mit [EYES_CLOSED_BELOW] gilt ein Gesicht unter einem Mittelwert von ≈ 0,25 als geschlossen.
+         */
+        private const val OPEN_RATIO_CLOSED = 0.22f
+        private const val OPEN_RATIO_OPEN = 0.40f
 
         /** Hilfsprogramm in der App (Compose legt App-Ressourcen hierhin) oder per Umgebungsvariable. */
         fun locateHelper(): File? {
