@@ -70,7 +70,10 @@ import app.postbuddy.resources.*
 import app.postbuddy.data.db.Platform
 import app.postbuddy.data.db.PostEntity
 import app.postbuddy.data.db.PostStatus
+import app.postbuddy.posts.PostRules
 import app.postbuddy.ui.common.CroppedPhoto
+import app.postbuddy.ui.common.PageCounter
+import app.postbuddy.ui.common.fitToWindowHeight
 import app.postbuddy.ui.common.PbCard
 import app.postbuddy.ui.common.PostCheckCard
 import app.postbuddy.ui.common.SectionLabel
@@ -267,24 +270,18 @@ fun PostScreen(postId: Long, onBack: () -> Unit, onEdit: (tiktok: Boolean) -> Un
             // --- Bilder (so, wie sie gepostet werden) ------------------------
             if (state.photos.isNotEmpty()) {
                 val pager = rememberPagerState { state.photos.size }
-                Box {
-                    HorizontalPager(
-                        state = pager,
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        pageSpacing = 8.dp,
-                    ) { page ->
-                        CroppedPhoto(state.photos[page], Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)))
+                HorizontalPager(
+                    state = pager,
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    pageSpacing = 8.dp,
+                ) { page ->
+                    // Im großen Fenster passt das ganze Bild auf den Bildschirm (mittig).
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        Box(Modifier.fitToWindowHeight(PostRules.ASPECT).fillMaxWidth()) {
+                            CroppedPhoto(state.photos[page], Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)))
+                            PageCounter(page, state.photos.size, Modifier.align(Alignment.TopEnd))
+                        }
                     }
-                    Text(
-                        "${pager.currentPage + 1} / ${state.photos.size}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 12.dp, end = 32.dp)
-                            .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
                 }
                 Text(
                     stringResource(Res.string.post_order_hint),

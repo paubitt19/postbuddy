@@ -40,33 +40,28 @@ import app.postbuddy.posts.TikTokFrame
 import app.postbuddy.ui.common.PbCard
 import app.postbuddy.ui.common.SectionLabel
 import app.postbuddy.ui.common.TikTokPhoto
+import app.postbuddy.ui.common.PageCounter
+import app.postbuddy.ui.common.fitToWindowHeight
 
 /** Die Bilder der TikTok-Version, schmaler als bei Instagram (9:16 ist hoch). */
 @Composable
 fun TikTokPager(state: PostScreenState) {
     val pager = rememberPagerState { state.photos.size }
-    Box {
-        HorizontalPager(
-            state = pager,
-            contentPadding = PaddingValues(horizontal = 72.dp),
-            pageSpacing = 8.dp,
-        ) { page ->
-            TikTokPhoto(
-                state.photos[page].photo,
-                state.tiktokFrames?.getOrNull(page),
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
-            )
+    HorizontalPager(
+        state = pager,
+        contentPadding = PaddingValues(horizontal = 72.dp),
+        pageSpacing = 8.dp,
+    ) { page ->
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.fitToWindowHeight(TikTokFrame.ASPECT).fillMaxWidth()) {
+                TikTokPhoto(
+                    state.photos[page].photo,
+                    state.tiktokFrames?.getOrNull(page),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
+                )
+                PageCounter(page, state.photos.size, Modifier.align(Alignment.TopEnd))
+            }
         }
-        Text(
-            "${pager.currentPage + 1} / ${state.photos.size}",
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 12.dp, end = 84.dp)
-                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-        )
     }
 }
 
