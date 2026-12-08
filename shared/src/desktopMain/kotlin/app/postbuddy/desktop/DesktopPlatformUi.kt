@@ -51,7 +51,8 @@ class DesktopPlatformUi(
     /** HEIC und RAW kann die Galerie (Skia) nicht lesen → JPEG-Vorschau aus der Analyse. */
     override fun imageModel(photo: PhotoEntity): Any {
         if (photo.kind == ImageKind.HEIC || photo.kind == ImageKind.RAW) {
-            previews.file(photo.id).takeIf { it.isFile }?.let { return it }
+            // Vorschau gibt es erst nach der Analyse; bis dahin erzeugt sie PreviewFetcher beim Anzeigen.
+            return previews.file(photo.id).takeIf { it.isFile } ?: PendingPreview(photo)
         }
         return File(photo.documentUri)
     }

@@ -52,8 +52,9 @@ class DesktopPhotoDecoder(private val previews: PreviewStore) : PhotoDecoder {
         val upright = applyOrientation(toRgb(raw), orientation)
         val scaled = downscale(upright, maxSide)
         if (photo.kind == ImageKind.HEIC || photo.kind == ImageKind.RAW) {
-            // Skia (Galerie) kann HEIC und RAW nicht anzeigen → kleine JPEG-Vorschau ablegen.
-            runCatching { previews.save(photo.id, scaled) }
+            // Skia (Galerie) kann HEIC und RAW nicht anzeigen → JPEG-Vorschau ablegen (einmal, groß genug
+            // für Post-Ansicht und Hover-Vorschau).
+            if (!previews.file(photo.id).isFile) runCatching { previews.save(photo.id, upright) }
         }
         val swap = orientation in 5..8
         return DecodedImage(
@@ -169,7 +170,7 @@ class DesktopPhotoDecoder(private val previews: PreviewStore) : PhotoDecoder {
     }
 }
 
-/** Kleine JPEG-Vorschauen für HEIC und RAW (Galerie); liegt im App-Datenordner. */
+/** JPEG-Vorschauen für HEIC und RAW (Galerie, Posts); liegen im App-Datenordner. */
 class PreviewStore(dataDir: File) : RawPreviewSink {
     private val dir = File(dataDir, "previews").apply { mkdirs() }
 
@@ -179,10 +180,17 @@ class PreviewStore(dataDir: File) : RawPreviewSink {
 
     fun save(photoId: Long, img: BufferedImage) {
         val small = DesktopPhotoDecoder.downscale(img, SIDE)
-        file(photoId).writeBytes(DesktopPhotoDecoder.encodeJpeg(small, 85))
+        val target = file(photoId)
+        val tmp = File(dir, "$photoId.tmp")
+        tmp.writeBytes(DesktopPhotoDecoder.encodeJpeg(small, 85))
+        if (!tmp.renameTo(target)) {
+            target.delete()
+            tmp.renameTo(target)
+        }
     }
 
     companion object {
-        const val SIDE = 640
+        /** Lange Seite: scharf genug für die große Post-Ansicht und die Hover-Vorschau. */
+        const val SIDE = 1600
     }
 }

@@ -1,6 +1,7 @@
 package app.postbuddy.desktop
 
 import androidx.compose.foundation.background
+import coil3.compose.setSingletonImageLoaderFactory
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
@@ -16,11 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberWindowState
 import app.postbuddy.ui.PostBuddyRoot
 import app.postbuddy.ui.common.LocalAppServices
 import app.postbuddy.ui.theme.PostBuddyTheme
@@ -34,12 +33,18 @@ fun main(args: Array<String>) {
     DesktopPlatformUi.applyStoredLanguage()
     val services = DesktopServices(appVersion = System.getProperty("postbuddy.version") ?: "dev")
     application {
+        // Die Screens sind fürs Hochformat gebaut; das Fenster startet so (oder wie zuletzt verlassen).
+        val windowState = remember { WindowMemory.initial() }
         Window(
-            onCloseRequest = ::exitApplication,
+            onCloseRequest = {
+                WindowMemory.save(windowState)
+                exitApplication()
+            },
             title = "PostBuddy",
-            // Die Screens sind fürs Hochformat gebaut; das Fenster startet entsprechend.
-            state = rememberWindowState(size = DpSize(520.dp, 920.dp)),
+            state = windowState,
         ) {
+            LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(WindowMemory.MIN_W, WindowMemory.MIN_H) }
+            setSingletonImageLoaderFactory { context -> desktopImageLoader(context, services.previews) }
             LaunchedEffect(Unit) { services.eventCoordinator.onAppForeground() }
             CompositionLocalProvider(LocalAppServices provides services) {
                 PostBuddyTheme {

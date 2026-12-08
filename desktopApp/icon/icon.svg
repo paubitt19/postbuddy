@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232327"/>
+      <stop offset="1" stop-color="#101012"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <!-- macOS-Raster: 824×824 mit 100 px Rand, Eckenradius 185 -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#shadow)"/>
+  <rect x="101" y="101" width="822" height="822" rx="184" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="2"/>
+  <!-- Sucher-Ecken und Funke wie im Android-Icon (Viewport 108 → hier ×10.5, mittig) -->
+  <g transform="translate(512 512) scale(10.5) translate(-54 -54)">
+    <path d="M34,46 L34,34 L46,34 M62,34 L74,34 L74,46 M74,62 L74,74 L62,74 M46,74 L34,74 L34,62"
+          fill="none" stroke="#E8E3DA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54,42 L57.2,50.8 L66,54 L57.2,57.2 L54,66 L50.8,57.2 L42,54 L50.8,50.8 Z" fill="#D9A55B"/>
+  </g>
+</svg>

@@ -45,11 +45,20 @@ while let line = readLine() {
         answer(["error": "cannot open"]); continue
     }
     let size = CGSize(width: img.width, height: img.height)
+    // Gesichter mit Revision 3: Kopfdrehung (yaw) und -neigung (pitch) stufenlos statt in 45°-Schritten.
+    let rects = VNDetectFaceRectanglesRequest()
+    rects.revision = VNDetectFaceRectanglesRequestRevision3
     let request = VNDetectFaceLandmarksRequest()
     do {
-        try VNImageRequestHandler(cgImage: img, options: [:]).perform([request])
+        let handler = VNImageRequestHandler(cgImage: img, options: [:])
+        try handler.perform([rects])
+        let found = rects.results ?? []
+        request.inputFaceObservations = found
+        if !found.isEmpty { try handler.perform([request]) }
         var faces: [[String: Any]] = []
-        for f in request.results ?? [] {
+        let marked = request.results ?? []
+        for (i, f) in marked.enumerated() {
+            let pose: VNFaceObservation = i < found.count ? found[i] : f
             let b = f.boundingBox
             var face: [String: Any] = [
                 "x": Double(b.minX * size.width),
@@ -58,9 +67,9 @@ while let line = readLine() {
                 "h": Double(b.height * size.height),
                 "confidence": Double(f.confidence),
             ]
-            if let v = degrees(f.yaw) { face["yaw"] = v }
-            if let v = degrees(f.pitch) { face["pitch"] = v }
-            if let v = degrees(f.roll) { face["roll"] = v }
+            if let v = degrees(pose.yaw ?? f.yaw) { face["yaw"] = v }
+            if let v = degrees(pose.pitch ?? f.pitch) { face["pitch"] = v }
+            if let v = degrees(pose.roll ?? f.roll) { face["roll"] = v }
             if let lm = f.landmarks {
                 if let v = openness(lm.leftEye) { face["leftOpen"] = v }
                 if let v = openness(lm.rightEye) { face["rightOpen"] = v }

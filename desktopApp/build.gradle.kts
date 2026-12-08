@@ -36,6 +36,7 @@ compose.desktop {
             includeAllModules = true
             macOS {
                 bundleID = "app.postbuddy.mac"
+                iconFile.set(project.file("icon/PostBuddy.icns"))
                 dmgPackageVersion = desktopVersion
                 infoPlist {
                     extraKeysRawXml = """
