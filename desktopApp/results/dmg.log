@@ -1,5 +1,5 @@
+> Task :desktopApp:createRuntimeImage
 > Task :desktopApp:prepareAppResources
-> Task :core:processResources NO-SOURCE
 > Task :desktopApp:slimJars
 > Task :desktopApp:slimLitertlm-jvm
 > Task :desktopApp:slimOnnxruntime
@@ -31,11 +31,11 @@ w: file:///Users/runner/work/postbuddy/postbuddy/shared/src/desktopMain/kotlin/a
 The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/app
 
 > Task :desktopApp:packageDmg
-The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/dmg/PostBuddy-1.0.9.dmg
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/dmg-1796712220986.json
+The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/dmg/PostBuddy-1.0.10.dmg
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/dmg-1796716522174.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/postbuddy/postbuddy/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 4m 37s
+BUILD SUCCESSFUL in 4m 33s
 28 actionable tasks: 28 executed
 173M	/Users/runner/work/_temp/PostBuddy.dmg

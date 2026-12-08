@@ -1,40 +1,40 @@
-I0000 00:00:1796712680.183141   29305 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
+I0000 00:00:1796717158.249057   43501 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
 INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=1, num_signatures=1
 INFO: [magic_number_utils.cc:109]   signature=<placeholder signature>, subgraph_index=0, num_tensors=5, num_inputs=3, num_outputs=1, num_ops=2
 INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
 INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
 INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
-I0000 00:00:1796712680.197600   29305 delegate_webgpu.cc:758] # of threads to upload weights = 0
-I0000 00:00:1796712680.197625   29305 delegate_webgpu.cc:766] # of threads to compile kernels = 0
-I0000 00:00:1796712680.197792   29305 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
-I0000 00:00:1796712680.197804   29305 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
-W0000 00:00:1796712700.922913   25510 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
-W0000 00:00:1796712705.826543   25508 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+I0000 00:00:1796717158.264534   43501 delegate_webgpu.cc:758] # of threads to upload weights = 0
+I0000 00:00:1796717158.264560   43501 delegate_webgpu.cc:766] # of threads to compile kernels = 0
+I0000 00:00:1796717158.264730   43501 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
+I0000 00:00:1796717158.264743   43501 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
+W0000 00:00:1796717178.481822   40449 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
+W0000 00:00:1796717182.930082   40300 mel_filterbank.cc:163] Missing 10 bands  starting at 0 in mel-frequency design. Perhaps too many channels or not enough frequency resolution in spectrum. (fft_length: 257 sample_rate: 16000 mel_channel_count: 128 lower_frequency_limit: 0 upper_frequency_limit: 8000
 INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=1, num_signatures=1
 INFO: [magic_number_utils.cc:109]   signature=<placeholder signature>, subgraph_index=0, num_tensors=3, num_inputs=1, num_outputs=1, num_ops=1
 INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
 INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
 INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
-I0000 00:00:1796712707.602833   29305 delegate_webgpu.cc:758] # of threads to upload weights = 0
-I0000 00:00:1796712707.602958   29305 delegate_webgpu.cc:766] # of threads to compile kernels = 0
-I0000 00:00:1796712707.603379   29305 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
-I0000 00:00:1796712707.603402   29305 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
+I0000 00:00:1796717184.355328   43501 delegate_webgpu.cc:758] # of threads to upload weights = 0
+I0000 00:00:1796717184.355350   43501 delegate_webgpu.cc:766] # of threads to compile kernels = 0
+I0000 00:00:1796717184.355628   43501 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
+I0000 00:00:1796717184.355651   43501 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
 INFO: [magic_number_utils.cc:101] Loaded: num_subgraphs=1, num_signatures=1
 INFO: [magic_number_utils.cc:109]   signature=<placeholder signature>, subgraph_index=0, num_tensors=5, num_inputs=3, num_outputs=1, num_ops=2
 INFO: [magic_number_utils.cc:113] Magic number configs: num_configs=1
 INFO: [magic_number_utils.cc:120]   config[0]: magic_number=32003, target_number=2048, signature_prefix=null
 INFO: [compiled_model.cc:963] Flatbuffer model initialized directly from incoming litert model.
-I0000 00:00:1796712707.620117   29305 delegate_webgpu.cc:758] # of threads to upload weights = 0
-I0000 00:00:1796712707.620132   29305 delegate_webgpu.cc:766] # of threads to compile kernels = 0
-I0000 00:00:1796712707.620214   29305 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
-I0000 00:00:1796712707.620218   29305 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600001f6b120, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600001f6aa60, name=GPU WebGPU
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600001f97e40, name=CpuAccelerator
-INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600001f97d20, name=GPU WebGPU
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/tests-1796712554859.json
+I0000 00:00:1796717184.367992   43501 delegate_webgpu.cc:758] # of threads to upload weights = 0
+I0000 00:00:1796717184.368006   43501 delegate_webgpu.cc:766] # of threads to compile kernels = 0
+I0000 00:00:1796717184.368075   43501 delegate_kernel.cc:360] Total 2 external tensors are used for delegate inputs and outputs
+I0000 00:00:1796717184.368078   43501 delegate_kernel.cc:1020] Initializing WebGPU-based API from graph.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600002b179c0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600002b17900, name=GPU WebGPU
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600002b959e0, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x600002b95920, name=GPU WebGPU
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/tests-1796717046202.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/postbuddy/postbuddy/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 51s
+BUILD SUCCESSFUL in 2m 37s
 33 actionable tasks: 12 executed, 21 up-to-date
