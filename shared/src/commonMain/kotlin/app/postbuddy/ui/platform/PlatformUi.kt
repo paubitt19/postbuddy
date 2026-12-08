@@ -89,5 +89,8 @@ expect fun rememberNotificationPermission(onDone: () -> Unit): () -> Unit
 @Composable
 expect fun PlatformBackHandler(enabled: Boolean = true, onBack: () -> Unit)
 
+/** Mac: Esc/⌘[ geht im Navigationsverlauf zurück (auf Android macht das die Zurück-Geste). */
+expect val keyboardBack: Boolean
+
 /** Kurze Meldung aus einer Text-Ressource. */
 fun PlatformUi.toast(message: StringResource) = toast(runBlocking { getString(message) })

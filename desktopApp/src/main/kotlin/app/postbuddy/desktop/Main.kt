@@ -18,7 +18,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.window.Window
+import app.postbuddy.ui.platform.DesktopBack
 import androidx.compose.ui.window.application
 import app.postbuddy.ui.PostBuddyRoot
 import app.postbuddy.ui.common.LocalAppServices
@@ -42,6 +48,12 @@ fun main(args: Array<String>) {
             },
             title = "PostBuddy",
             state = windowState,
+            // Esc oder ⌘[ = zurück (erst nachdem Dialoge die Taste nicht selbst genutzt haben).
+            onKeyEvent = { e ->
+                e.type == KeyEventType.KeyDown &&
+                    (e.key == Key.Escape || (e.isMetaPressed && e.key == Key.LeftBracket)) &&
+                    DesktopBack.dispatch()
+            },
         ) {
             LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(WindowMemory.MIN_W, WindowMemory.MIN_H) }
             setSingletonImageLoaderFactory { context -> desktopImageLoader(context, services.previews) }

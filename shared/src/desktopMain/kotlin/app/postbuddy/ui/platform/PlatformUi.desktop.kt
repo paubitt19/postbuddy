@@ -51,6 +51,40 @@ actual fun rememberNotificationPermission(onDone: () -> Unit): () -> Unit {
     return { callback.value() }
 }
 
-/** Mac: Zurück über die Schaltflächen im Fenster. */
+/** Mac: Zurück mit Esc oder ⌘[ (siehe [DesktopBack]); die jüngste aktive Stelle gewinnt. */
 @Composable
-actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) = Unit
+actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) {
+    val current = rememberUpdatedState(onBack)
+    val entry = androidx.compose.runtime.remember { DesktopBack.Entry { current.value() } }
+    entry.enabled = enabled
+    androidx.compose.runtime.DisposableEffect(entry) {
+        DesktopBack.add(entry)
+        onDispose { DesktopBack.remove(entry) }
+    }
+}
+
+actual val keyboardBack: Boolean = true
+
+/** Zurück-Stapel für die Tastatur (das Fenster ruft [dispatch] bei Esc oder ⌘[ auf). */
+object DesktopBack {
+    class Entry(val onBack: () -> Unit) {
+        var enabled = true
+    }
+
+    private val entries = mutableListOf<Entry>()
+
+    fun add(entry: Entry) {
+        entries += entry
+    }
+
+    fun remove(entry: Entry) {
+        entries -= entry
+    }
+
+    /** @return true, wenn eine Stelle zurückgegangen ist. */
+    fun dispatch(): Boolean {
+        val top = entries.lastOrNull { it.enabled } ?: return false
+        top.onBack()
+        return true
+    }
+}

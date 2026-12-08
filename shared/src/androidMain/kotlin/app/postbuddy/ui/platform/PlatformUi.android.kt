@@ -62,3 +62,6 @@ actual fun rememberNotificationPermission(onDone: () -> Unit): () -> Unit {
 
 @Composable
 actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) = BackHandler(enabled, onBack)
+
+/** Android: Zurück übernimmt die Systemgeste; keine Tastatur-Zurück-Stelle nötig. */
+actual val keyboardBack: Boolean = false

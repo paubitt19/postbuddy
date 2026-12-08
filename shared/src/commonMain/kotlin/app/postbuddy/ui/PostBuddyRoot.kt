@@ -24,6 +24,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import app.postbuddy.ui.platform.PlatformBackHandler
+import app.postbuddy.ui.platform.keyboardBack
 import androidx.navigation.navArgument
 import app.postbuddy.resources.Res
 import app.postbuddy.resources.*
@@ -68,6 +70,12 @@ fun PostBuddyRoot() {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val showBottomBar = TopLevel.entries.any { it.route == currentRoute }
+    if (keyboardBack) {
+        // Unterste Zurück-Stelle (Mac: Esc/⌘[): eine Seite zurück; Dialoge und Editoren liegen darüber.
+        PlatformBackHandler(enabled = backStack != null && navController.previousBackStackEntry != null) {
+            navController.popBackStack()
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
