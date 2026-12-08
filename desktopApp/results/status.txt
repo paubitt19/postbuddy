@@ -1,4 +1,0 @@
-run=3 sha=bf6416188833408ef93a1bedbe30f7698e18232f
-vision=success visioncheck=success photos=success
-tests=failure dmg=success release=success
-release_url=https://github.com/paubitt19/postbuddy/releases/tag/mac-dev-3

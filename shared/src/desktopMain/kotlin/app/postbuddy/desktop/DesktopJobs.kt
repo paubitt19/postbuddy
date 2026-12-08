@@ -192,3 +192,4 @@ fun desktopPhotoAnalyzer(previews: PreviewStore): PhotoAnalyzer = PhotoAnalyzer(
     faceEmbedder = DesktopFaceEmbedder(),
     rawPreviews = previews,
 )
+

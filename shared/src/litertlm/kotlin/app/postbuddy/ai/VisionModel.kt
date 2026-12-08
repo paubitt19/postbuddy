@@ -63,7 +63,7 @@ class VisionModel private constructor(
 
     private fun ask(jpeg: ByteArray, language: CaptionLanguage, withSchema: Boolean): String {
         val config = ConversationConfig(
-            systemInstruction = Contents.of(AiPrompt.SYSTEM),
+            systemInstruction = Contents.of(forModel(AiPrompt.SYSTEM)),
             // Niedrige Temperatur: stabile Noten; feste Seed: reproduzierbar.
             samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.4, seed = 42),
             maxOutputToken = MAX_OUTPUT_TOKENS,
@@ -71,7 +71,7 @@ class VisionModel private constructor(
             enableResponseFormat = withSchema,
         )
         engine.createConversation(config).use { conversation ->
-            val contents = Contents.of(Content.ImageBytes(jpeg), Content.Text(AiPrompt.user(language)))
+            val contents = Contents.of(Content.ImageBytes(jpeg), Content.Text(forModel(AiPrompt.user(language))))
             val reply = if (withSchema) {
                 conversation.sendMessage(contents, responseFormat = ResponseFormat.json(AiPrompt.SCHEMA))
             } else {
@@ -89,14 +89,14 @@ class VisionModel private constructor(
         val start = System.currentTimeMillis()
         fun run(withSchema: Boolean): String {
             val config = ConversationConfig(
-                systemInstruction = Contents.of(system),
+                systemInstruction = Contents.of(forModel(system)),
                 samplerConfig = SamplerConfig(topK = 40, topP = 0.95, temperature = 0.8, seed = 7),
                 maxOutputToken = MAX_TEXT_OUTPUT_TOKENS,
                 thinkingConfig = ThinkingConfig(false),
                 enableResponseFormat = withSchema,
             )
             engine.createConversation(config).use { conversation ->
-                val contents = Contents.of(Content.Text(prompt))
+                val contents = Contents.of(Content.Text(forModel(prompt)))
                 val reply = if (withSchema) {
                     conversation.sendMessage(contents, responseFormat = ResponseFormat.json(schema))
                 } else {
@@ -117,6 +117,14 @@ class VisionModel private constructor(
     }
 
     override fun close() = engine.close()
+
+    /**
+     * Zeichen außerhalb der Basisebene (viele Emoji wie 🍊 oder 🔥) bringen LiteRT-LM zum
+     * Absturz (Abbruch des Prozesses in nativeSendMessage, gesehen mit 0.19.1). Sie stecken in
+     * früheren Captions, die in die Post-Prompts einfließen, und tragen dort nichts bei.
+     */
+    private fun forModel(text: String): String =
+        if (text.none(Char::isSurrogate)) text else text.filterNot(Char::isSurrogate)
 
     /** Lädt über LiteRT-LM (Android: litertlm-android, Mac: litertlm-jvm; gleiche API). */
     companion object Loader : VisionEngineLoader {
