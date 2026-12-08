@@ -1,81 +1,83 @@
-# PostBuddy
+# PostBuddy für Mac
 
-Android-App, die die Fotos eines Ereignisses (ein Ordner pro Ereignis) analysiert, die besten Bilder auswählt und daraus
-fertige Posts für Instagram und TikTok zusammenstellt: Bildauswahl, Reihenfolge, Zuschnitt,
-Caption und Hashtags. Komplett offline mit lokaler KI. Mit der Zeit lernt PostBuddy deinen
-Geschmack und deinen Caption-Stil.
+Mac-App (Apple Silicon), die die Fotos eines Ereignisses (ein Ordner pro Ereignis) analysiert,
+die besten Bilder auswählt und daraus fertige Posts für Instagram und TikTok zusammenstellt:
+Bildauswahl, Reihenfolge, Zuschnitt, Caption und Hashtags. Komplett offline mit lokaler KI auf der
+Mac-GPU. Mit der Zeit lernt PostBuddy deinen Geschmack und deinen Caption-Stil.
 
-Zielgerät: Samsung Galaxy S24+ (Exynos 2400, 12 GB RAM), Android 14+. Mindestversion: Android 12.
+Dieses Repository ist ein Fork von [hann3stw/PostBuddy](https://github.com/hann3stw/PostBuddy)
+(Android-App) und macht daraus eine echte Mac-Version: dieselben Screens und dieselbe Logik, auf
+dem Mac mit Apple Vision, Metal und macOS-Bildformaten. Die Android-App wird hier weiter mitgebaut,
+Mac- und Handy-Daten sind aber unabhängig voneinander.
 
-## APK installieren
+Voraussetzung: Mac mit Apple Silicon (M1 oder neuer), macOS 13 oder neuer, mindestens 8 GB RAM,
+ca. 3 GB freier Speicher für das KI-Modell.
 
-- **Stabile Version (main):** [PostBuddy.apk](https://github.com/hann3stw/PostBuddy/releases/latest/download/PostBuddy.apk)
-- **Test-Builds:** unter [Releases](https://github.com/hann3stw/PostBuddy/releases), als „Pre-release“ markiert
+## Installieren (Mac)
 
-Beim ersten Mal fragt Android, ob der Browser Apps installieren darf. Das musst du einmal erlauben.
+1. Die neueste `PostBuddy.dmg` unter [Releases](../../releases) laden (Test-Builds heißen
+   `mac-dev-…`).
+2. Öffnen und PostBuddy in den Programme-Ordner ziehen.
+3. Die App ist nicht signiert: Beim ersten Start blockiert macOS sie einmal. Unter
+   Systemeinstellungen → Datenschutz & Sicherheit → „Trotzdem öffnen“ freigeben.
+4. In den Einstellungen das KI-Modell laden (≈ 2,6 GB) oder eine `.litertlm`-Datei importieren.
 
-## Stand der Etappen
+## Was auf dem Mac anders ist
+
+- **Fotos:** Ereignis-Ordner auswählen; JPEG, PNG, HEIC und RAW (über das in macOS eingebaute
+  `sips`). Die Originale werden nur gelesen.
+- **KI:** dasselbe Gemma-4-E2B-Modell über LiteRT-LM, auf der Mac-GPU (Metal), sonst auf der CPU.
+  Daten liegen in `~/Library/Application Support/PostBuddy`.
+- **Gesichter und Augen:** Apple Vision statt ML Kit (`desktopApp/native/VisionHelper.swift`).
+  Die beiden kleinen Modelle (Bild-Embeddings, Gesichts-Vektoren) laufen mit ONNX Runtime in
+  einem Hilfsprozess der App.
+- **Teilen:** Instagram und TikTok haben keine Mac-App. „Teilen“ legt die fertigen Bilder in
+  `Bilder/PostBuddy/…` ab, öffnet den Ordner im Finder und kopiert die Texte in die
+  Zwischenablage.
+- **Augen-Test:** `bash desktopApp/tools/augen-test.sh <Ordner>` misst mit Apple Vision, wie weit
+  die Augen auf eigenen Fotos offen sind (zum Kalibrieren; die Fotos bleiben auf dem Mac).
+
+## Stand
 
 | # | Etappe | Status |
 |---|---|---|
-| 1 | Grundgerüst, Ordner-Auswahl, APK-Build per GitHub Actions | ✅ |
-| 2 | Technische Bewertung (Schärfe, Belichtung, Rauschen, Augen) und Duplikat-Erkennung | ✅ |
-| 3 | Lokales Vision-Modell, Scores inkl. Hook-Stärke, Captions | ✅ |
-| 4a | Ereignisse, mehrere Post-Vorschläge mit Alternativen, 4:5-Zuschnitt, Captions, Teilen an Instagram | ✅ |
-| 4b | Editor (Zuschnitt, Reihenfolge, Fotos tauschen), Post-Check, anpassbare Post-Regeln | ✅ |
-| 5 | TikTok-Version (9:16, Titel und Beschreibung) und Teilen an TikTok | ✅ |
-| 6 | Lernen aus Entscheidungen und Caption-Stil pro Plattform | ✅ |
+| 1–6 | Android-App: Analyse, KI-Bewertung, Posts, Editor, TikTok, Lernen (aus dem Original) | ✅ |
+| M1 | Gemeinsamer Code (Kotlin Multiplatform): Datenbank, Analyse, KI, alle Screens | ✅ |
+| M2 | Mac-App mit Apple Vision, ONNX Runtime, HEIC/RAW, `.dmg` per GitHub Actions | ✅ |
+| M3 | Augen-Erkennung an echten Fotos kalibrieren, App-Icon, HEIC-Vorschaubilder | in Arbeit |
 
-## Mac-Version
+Die CI (`.github/workflows/mac-app.yml`) baut die `.dmg` auf einem Mac, testet sie Ende-zu-Ende
+(Ordner → Analyse → Gemma → Posts) und veröffentlicht sie als Test-Release.
 
-PostBuddy läuft auch auf dem Mac (Apple Silicon, macOS 13 oder neuer), mit denselben Screens und
-derselben Logik wie auf Android.
+## Android-App
 
-- **Installieren:** die neueste `PostBuddy.dmg` unter [Releases](../../releases) (Test-Builds
-  `mac-dev-…`) laden, öffnen und PostBuddy in den Programme-Ordner ziehen. Die App ist nicht
-  signiert: Beim ersten Start blockiert macOS sie einmal; unter Systemeinstellungen →
-  Datenschutz & Sicherheit → „Trotzdem öffnen" freigeben.
-- **Fotos:** Ereignis-Ordner wie auf Android; JPEG, PNG, HEIC und RAW (über das in macOS
-  eingebaute `sips`). Die Originale werden nur gelesen.
-- **KI:** dasselbe Gemma-4-E2B-Modell, auf der Mac-GPU (Metal); Download oder Datei-Import in
-  den Einstellungen. Daten liegen in `~/Library/Application Support/PostBuddy`.
-- **Teilen:** Instagram und TikTok haben keine Mac-App. „Teilen" legt die fertigen Bilder in
-  `Bilder/PostBuddy/…` ab, öffnet den Ordner im Finder und kopiert die Texte in die Zwischenablage.
-
-Aufbau: `core` (reine Logik), `shared` (Kotlin Multiplatform: Datenbank, Analyse, KI, alle Screens;
-`androidMain`/`desktopMain` mit den Plattform-Teilen), `app` (Android), `desktopApp` (Mac-Fenster,
-`.dmg`). Gesichter erkennt auf dem Mac Apple Vision über `desktopApp/native/VisionHelper.swift`;
-die beiden kleinen Modelle laufen mit ONNX Runtime in einem Hilfsprozess der App.
-Die CI (`.github/workflows/mac-app.yml`) baut die `.dmg` auf einem Mac, testet Ende-zu-Ende und
-veröffentlicht sie als Test-Release.
+Die ursprüngliche Android-App (Zielgerät Samsung Galaxy S24+, Android 12 oder neuer) liegt weiter
+in `app/` und nutzt denselben gemeinsamen Code. APKs gibt es im
+[Original-Repository](https://github.com/hann3stw/PostBuddy/releases).
 
 ## Architektur
 
-Kotlin, Jetpack Compose (Material 3), MVVM, Room, DataStore, WorkManager, Coil.
+Kotlin, Compose Multiplatform (Material 3), MVVM, Room (KMP), DataStore, Coil.
 
-Zwei Module: `core` enthält die plattformunabhängige Logik als reines Kotlin/JVM (Messwerte,
+Vier Module: `core` enthält die plattformunabhängige Logik als reines Kotlin/JVM (Messwerte,
 Scoring, Serien, „Das bin ich“, Geschmacksmodell, Post-Zusammenstellung, Post-Check, Zuschnitt,
-TikTok-Rahmen, KI-Prompt und -Auswertung) samt Tests. `app` ist die Android-App und nutzt `core`.
-Die geplante Mac-Version (Compose Desktop) baut auf demselben `core` auf.
+TikTok-Rahmen, KI-Prompt und -Auswertung) samt Tests. `shared` (Kotlin Multiplatform) enthält
+Datenbank, Analyse, KI-Anbindung und alle Screens; `desktopMain` und `androidMain` die
+Plattform-Teile. `desktopApp` ist die Mac-App (Fenster, `.dmg`), `app` die Android-App.
+Die Abschnitte unten beschreiben die Logik, die auf beiden Plattformen gleich ist; wo Android
+etwas anderes nutzt als der Mac, steht es dabei.
 
 ```
-core/src/main/kotlin/app/postbuddy/   ai/, analysis/, learning/, posts/, data/folder/ (gleiche Pakete wie in app)
-app/src/main/java/app/postbuddy/
-├── PostBuddyApp.kt / AppContainer.kt   App-Start und manuelle Dependency Injection
-├── MainActivity.kt
-├── ai/              Lokales Bild-Sprachmodell: Prompt, Auswertung, Gesamtwert, Modell-Ablage
-├── analysis/        Bildanalyse: Messwerte, Scoring, Gesichter, Embeddings, Serien
-├── data/
-│   ├── db/          Room: Ereignisse, Fotos, Analyse, Gesichter, Posts
-│   ├── folder/      Ordnerzugriff per Storage Access Framework (nur lesend) und Scan
-│   └── settings/    DataStore-Einstellungen
-├── domain/          Abläufe über mehrere Repositories (z. B. Ereignis-Ordner gewählt → Scan)
-├── posts/           Post-Regeln, Zusammenstellung, Zuschnitt, Post-Texte, Export
-├── work/            Hintergrund-Jobs: Medien-Trigger, Scan, Bildanalyse, Modell-Download
-└── ui/              Compose-Screens (Vorschläge, Galerie, Detail, Einstellungen) und Theme
+core/        reine Logik (Kotlin/JVM): ai/, analysis/, learning/, posts/, data/folder/
+shared/      Kotlin Multiplatform
+├── commonMain/   Datenbank (Room), Einstellungen, Analyse, KI, Posts, Lernen, alle Compose-Screens
+├── desktopMain/  Mac: Bilder (ImageIO/sips), Apple Vision, ONNX Runtime, Ordner, Teilen
+└── androidMain/  Android-Teile
+desktopApp/  Mac-App: Fenster, .dmg, Vision-Hilfsprogramm (native/), Augen-Test (tools/)
+app/         Android-App (ML Kit, WorkManager, Storage Access Framework)
 ```
 
-**Neue Fotos erkennen:** Ein WorkManager-Job mit Content-URI-Trigger auf den MediaStore startet
+**Neue Fotos erkennen:** Auf dem Mac scannt die App den Ordner beim Öffnen. Auf Android startet ein WorkManager-Job mit Content-URI-Trigger auf den MediaStore startet
 einen Scan, sobald Android ein neues Bild meldet. Dazu kommen ein stündlicher Sicherheits-Scan
 und ein Scan bei jedem Öffnen der App. Der Scan liest nur Metadaten. Die Originale sind
 technisch geschützt, weil die App nur Leserechte auf den Ordner anfordert.
@@ -88,7 +90,7 @@ komplett auf dem Gerät analysiert:
 | Schärfe | Kantenschärfe: Verhältnis aus 99.-Perzentil des Laplace-Betrags und des Gradienten pro Kachel eines 8×8-Rasters, die 3 schärfsten Kacheln zählen. Misst, wie steil Kanten sind, nicht wie viel Struktur es gibt: Glatte Haut oder Himmel zählen nicht als unscharf, Porträts mit Bokeh-Hintergrund werden nicht abgewertet |
 | Belichtung | Histogramm: ausgefressene Lichter (≥ 250), abgesoffene Tiefen (≤ 5), mittlere Helligkeit. Mit Gesicht zählt vor allem dessen Belichtung: Eine helle Wand hinter einem gut belichteten Gesicht kostet wenig, ein ausgefressenes oder zu dunkles Gesicht viel |
 | Rauschen | Schätzung nach Immerkær, starke Kanten ausgeklammert |
-| Augen | ML Kit Face Detection (gebündelt, offline); geschlossene Augen halbieren den Score. Als geschlossen gilt nur ein Gesicht, das zur Kamera schaut (nicht stark gedreht, nicht nach unten blickend), denn ein gesenkter Blick sieht für das Modell wie geschlossene Augen aus |
+| Augen | Mac: Apple Vision, Android: ML Kit Face Detection (offline); geschlossene Augen halbieren den Score. Als geschlossen gilt nur ein Gesicht, das zur Kamera schaut (nicht stark gedreht, nicht nach unten blickend), denn ein gesenkter Blick sieht für das Modell wie geschlossene Augen aus |
 | Serien/Duplikate | MediaPipe Image Embedder (MobileNet V3 Large); Fotos ≤ 3 min auseinander und mit Kosinus-Ähnlichkeit ≥ 0,88 bilden eine Serie, das beste Bild repräsentiert sie |
 
 Rohmesswerte und Scores werden getrennt gespeichert. Ändern sich die Schwellen in
@@ -99,7 +101,7 @@ Vom Altbestand werden nur die letzten 30 Tage analysiert (einstellbar); neue Fot
 
 **KI-Bewertung (Etappe 3):** [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm)
 (Google, Apache 2.0) läuft über [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) komplett auf
-dem Gerät, bevorzugt auf der GPU, sonst auf der CPU. Die Modelldatei (≈ 2,6 GB) ist nicht in der APK:
+dem Gerät, bevorzugt auf der GPU, sonst auf der CPU. Die Modelldatei (≈ 2,6 GB) ist nicht in der App:
 Die App lädt sie auf Wunsch einmalig im WLAN (fortsetzbar, Prüfung per SHA-256) oder übernimmt
 eine ausgewählte `.litertlm`-Datei.
 
@@ -117,9 +119,9 @@ eine ausgewählte `.litertlm`-Datei.
 - **Absicherung:** Stürzt die GPU ab, merkt die App das beim nächsten Start und rechnet nur noch
   auf der CPU. In den Einstellungen lässt sich das zurücksetzen.
 
-**„Das bin ich“:** Bei der Analyse findet ML Kit Gesichter samt Augen und Mundwinkeln. Jedes
+**„Das bin ich“:** Bei der Analyse findet Apple Vision (Android: ML Kit) Gesichter samt Augen und Mundwinkeln. Jedes
 Gesicht (ab 48 px, höchstens 6 pro Foto, nicht stärker als 40° seitlich gedreht) wird daran auf 112 × 112 px ausgerichtet; MobileFaceNet
-(LiteRT, 4 MB, in der APK) macht daraus einen 128-Zahlen-Vektor. In den Einstellungen zeigt die App
+(4 MB; Mac: ONNX Runtime, Android: LiteRT) macht daraus einen 128-Zahlen-Vektor. In den Einstellungen zeigt die App
 die häufigsten Gesichter, nach Person gruppiert (Kosinus ≥ 0,38 zum Gruppenmittel). Du tippst die
 Gruppen an, die du bist; der Mittelwert dieser Gesichter ist dein Profil. Fotos mit einem Gesicht
 mit Kosinus ≥ 0,33 zu deinem Profil gelten als „mit dir“ und bekommen beim Sortieren +1,5 Punkte
@@ -213,15 +215,15 @@ nutzt dieselben Fotos in derselben Reihenfolge als Foto-Slideshow (1080×1920, h
 ## Selbst bauen
 
 ```bash
-./gradlew assembleDebug          # Debug-APK (parallel zur Release-Version installierbar)
-./gradlew :core:test :shared:desktopTest testDebugUnitTest   # Unit-Tests (Kern, gemeinsamer Code, App)
 ./gradlew :desktopApp:run                  # Mac-App starten (auf einem Mac)
 ./gradlew :desktopApp:packageDmg           # .dmg bauen (nur auf einem Mac)
+./gradlew :core:test :shared:desktopTest testDebugUnitTest   # Unit-Tests (Kern, gemeinsamer Code, Android)
+./gradlew assembleDebug                    # Android-Debug-APK
 ```
 
 Zum Kalibrieren an eigenen Fotos (nur lokal, Fotos nie ins Repository): Bilder als PPM in einen
 Ordner legen und `PB_CALIB_DIR=/pfad ./gradlew :core:test --tests '*CalibrationTest*' -i`
 ausführen. Die Ausgabe zeigt Messwerte und Scores je Bild.
 
-Signierte Release-Builds entstehen in GitHub Actions (`.github/workflows/build-apk.yml`).
+Signierte Android-Release-Builds entstehen in GitHub Actions (`.github/workflows/build-apk.yml`).
 Den Signing-Key richtest du nach [docs/SIGNING.md](docs/SIGNING.md) ein.
