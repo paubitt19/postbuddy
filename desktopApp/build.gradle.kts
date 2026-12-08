@@ -62,3 +62,52 @@ dependencies {
 }
 
 
+
+// --- Kleinere .dmg: Gemma- und ONNX-Bibliotheken nur mit den macOS-Teilen -----------
+// litertlm-jvm und onnxruntime bringen native Bibliotheken für Linux und Windows mit
+// (zusammen über 300 MB). Auf dem Mac werden die Jars ohne diese Teile neu gepackt.
+val isMac = System.getProperty("os.name").startsWith("Mac")
+run {
+    val fatJars = configurations.detachedConfiguration(
+        dependencies.create(libs.litertlm.jvm.get().toString()),
+        dependencies.create(libs.onnxruntime.get().toString()),
+    ).apply { isTransitive = false }
+    val slimJars by tasks.registering(Sync::class) {
+        into(layout.buildDirectory.dir("slim-jars"))
+        fatJars.resolve().forEach { jar ->
+            from(zipTree(jar)) {
+                exclude(
+                    "com/google/ai/edge/litertlm/jni/linux-*/**",
+                    "com/google/ai/edge/litertlm/jni/windows-*/**",
+                    "ai/onnxruntime/native/linux-*/**",
+                    "ai/onnxruntime/native/win-*/**",
+                    "ai/onnxruntime/native/osx-x64/**",
+                )
+                into(jar.nameWithoutExtension)
+            }
+        }
+    }
+    val slimJar = { name: String ->
+        tasks.register<Jar>("slim${name.replaceFirstChar { it.uppercase() }}") {
+            dependsOn(slimJars)
+            archiveFileName.set("$name-slim.jar")
+            destinationDirectory.set(layout.buildDirectory.dir("slim"))
+            from(slimJars.map { it.destinationDir.resolve(fatJars.resolve().first { f -> f.name.startsWith(name) }.nameWithoutExtension) })
+        }
+    }
+    val slimLitertlm = slimJar("litertlm-jvm")
+    val slimOrt = slimJar("onnxruntime")
+    if (isMac) {
+        configurations.named("runtimeClasspath") {
+            exclude(group = "com.google.ai.edge.litertlm", module = "litertlm-jvm")
+            exclude(group = "com.microsoft.onnxruntime", module = "onnxruntime")
+        }
+        dependencies {
+            "runtimeOnly"(files(slimLitertlm, slimOrt))
+            // Abhängigkeiten von litertlm-jvm, die mit dem Ausschluss sonst wegfielen.
+            "runtimeOnly"("org.jetbrains.kotlin:kotlin-reflect:2.4.0")
+            "runtimeOnly"(libs.gson)
+            "runtimeOnly"(libs.kotlinx.coroutines.core)
+        }
+    }
+}

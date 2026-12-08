@@ -26,6 +26,29 @@ Beim ersten Mal fragt Android, ob der Browser Apps installieren darf. Das musst 
 | 5 | TikTok-Version (9:16, Titel und Beschreibung) und Teilen an TikTok | ✅ |
 | 6 | Lernen aus Entscheidungen und Caption-Stil pro Plattform | ✅ |
 
+## Mac-Version
+
+PostBuddy läuft auch auf dem Mac (Apple Silicon, macOS 13 oder neuer), mit denselben Screens und
+derselben Logik wie auf Android.
+
+- **Installieren:** die neueste `PostBuddy.dmg` unter [Releases](../../releases) (Test-Builds
+  `mac-dev-…`) laden, öffnen und PostBuddy in den Programme-Ordner ziehen. Die App ist nicht
+  signiert: Beim ersten Start blockiert macOS sie einmal; unter Systemeinstellungen →
+  Datenschutz & Sicherheit → „Trotzdem öffnen" freigeben.
+- **Fotos:** Ereignis-Ordner wie auf Android; JPEG, PNG, HEIC und RAW (über das in macOS
+  eingebaute `sips`). Die Originale werden nur gelesen.
+- **KI:** dasselbe Gemma-4-E2B-Modell, auf der Mac-GPU (Metal); Download oder Datei-Import in
+  den Einstellungen. Daten liegen in `~/Library/Application Support/PostBuddy`.
+- **Teilen:** Instagram und TikTok haben keine Mac-App. „Teilen" legt die fertigen Bilder in
+  `Bilder/PostBuddy/…` ab, öffnet den Ordner im Finder und kopiert die Texte in die Zwischenablage.
+
+Aufbau: `core` (reine Logik), `shared` (Kotlin Multiplatform: Datenbank, Analyse, KI, alle Screens;
+`androidMain`/`desktopMain` mit den Plattform-Teilen), `app` (Android), `desktopApp` (Mac-Fenster,
+`.dmg`). Gesichter erkennt auf dem Mac Apple Vision über `desktopApp/native/VisionHelper.swift`;
+die beiden kleinen Modelle laufen mit ONNX Runtime in einem Hilfsprozess der App.
+Die CI (`.github/workflows/mac-app.yml`) baut die `.dmg` auf einem Mac, testet Ende-zu-Ende und
+veröffentlicht sie als Test-Release.
+
 ## Architektur
 
 Kotlin, Jetpack Compose (Material 3), MVVM, Room, DataStore, WorkManager, Coil.
@@ -191,7 +214,9 @@ nutzt dieselben Fotos in derselben Reihenfolge als Foto-Slideshow (1080×1920, h
 
 ```bash
 ./gradlew assembleDebug          # Debug-APK (parallel zur Release-Version installierbar)
-./gradlew :core:test testDebugUnitTest   # Unit-Tests (Kern und App)
+./gradlew :core:test :shared:desktopTest testDebugUnitTest   # Unit-Tests (Kern, gemeinsamer Code, App)
+./gradlew :desktopApp:run                  # Mac-App starten (auf einem Mac)
+./gradlew :desktopApp:packageDmg           # .dmg bauen (nur auf einem Mac)
 ```
 
 Zum Kalibrieren an eigenen Fotos (nur lokal, Fotos nie ins Repository): Bilder als PPM in einen
