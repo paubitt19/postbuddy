@@ -4,10 +4,10 @@
 > Task :core:classes UP-TO-DATE
 > Task :core:jar
 > Task :desktopApp:createRuntimeImage
-> Task :shared:kspKotlinDesktop
 > Task :desktopApp:prepareAppResources
 > Task :desktopApp:slimJars
 > Task :desktopApp:slimLitertlm-jvm
+> Task :shared:kspKotlinDesktop
 > Task :desktopApp:slimOnnxruntime
 > Task :desktopApp:unpackDefaultComposeDesktopJvmApplicationResources
 > Task :shared:copyRoomSchemas NO-SOURCE
@@ -31,11 +31,11 @@ w: file:///Users/runner/work/postbuddy/postbuddy/shared/src/desktopMain/kotlin/a
 The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/app
 
 > Task :desktopApp:packageDmg
-The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/dmg/PostBuddy-1.0.17.dmg
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/dmg-1796756894306.json
+The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/dmg/PostBuddy-1.0.20.dmg
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/dmg-1796772142751.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/postbuddy/postbuddy/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 8m 9s
+BUILD SUCCESSFUL in 3m 19s
 28 actionable tasks: 26 executed, 2 from cache
 173M	/Users/runner/work/_temp/PostBuddy.dmg

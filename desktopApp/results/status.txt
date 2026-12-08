@@ -1,4 +1,4 @@
-run=17 sha=32a9cc8ace886be909973840587922bc3500dc8c
+run=20 sha=f8fdc2ae549f42d3124c537617436dff768a5182
 vision=success visioncheck=success photos=success
 tests=success dmg=success release=success
-release_url=https://github.com/paubitt19/postbuddy/releases/tag/mac-dev-17
+release_url=https://github.com/paubitt19/postbuddy/releases/tag/mac-dev-20
