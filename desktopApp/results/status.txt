@@ -1,4 +1,4 @@
-run=9 sha=fb8dece99d7113ea4797c5becde2f003613802cc
+run=10 sha=c1d8f150d611e41af3fa1054e9d7cae42a7af611
 vision=success visioncheck=success photos=success
 tests=success dmg=success release=success
-release_url=https://github.com/paubitt19/postbuddy/releases/tag/mac-dev-9
+release_url=https://github.com/paubitt19/postbuddy/releases/tag/mac-dev-10
