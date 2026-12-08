@@ -45,6 +45,7 @@ import app.postbuddy.posts.PostBuilder
 import app.postbuddy.ui.common.SectionLabel
 import app.postbuddy.ui.common.formatScore
 import app.postbuddy.ui.common.imageModel
+import app.postbuddy.ui.common.HoverPreview
 import coil3.compose.AsyncImage
 
 /** Ab dieser Ähnlichkeit (Bild-Embedding) gilt ein Foto als passende Alternative. */
@@ -114,7 +115,8 @@ fun PhotoPicker(
 private fun PickerCell(p: PickerPhoto, onPick: (Long) -> Unit) {
     val context = LocalAppServices.current.ui
     val inPost = p.use == PhotoUse.ThisPost
-    Box(
+    HoverPreview(
+        p.row.photo,
         Modifier
             .fillMaxWidth()
             .aspectRatio(PICKER_ASPECT)
@@ -122,6 +124,8 @@ private fun PickerCell(p: PickerPhoto, onPick: (Long) -> Unit) {
             .then(if (p.row.hasMe) Modifier.border(2.dp, MaterialTheme.colorScheme.secondary, RoundedCornerShape(8.dp)) else Modifier)
             .alpha(if (inPost) 0.35f else 1f)
             .clickable(enabled = !inPost) { onPick(p.row.photo.id) },
+        groupId = p.row.groupId,
+        groupSize = p.row.groupSize,
     ) {
         AsyncImage(
             model = imageModel(context, p.row.photo),

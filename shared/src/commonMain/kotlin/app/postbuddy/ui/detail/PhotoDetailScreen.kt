@@ -60,6 +60,7 @@ import app.postbuddy.ui.common.appViewModel
 import app.postbuddy.ui.common.formatScore
 import app.postbuddy.ui.common.imageModel
 import app.postbuddy.ui.common.problemLabels
+import app.postbuddy.ui.common.HoverPreview
 import coil3.compose.AsyncImage
 import java.util.Locale
 
@@ -339,7 +340,8 @@ private fun SeriesStrip(series: List<PhotoWithAnalysis>, currentId: Long, onOpen
             items(series, key = { it.photo.id }) { item ->
                 val selected = item.photo.id == currentId
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
+                    HoverPreview(
+                        item.photo,
                         Modifier
                             .size(84.dp)
                             .then(

@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import app.postbuddy.ui.common.HoverPreview
 import app.postbuddy.ui.common.LocalAppServices
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -107,11 +108,14 @@ private fun PhotoTile(item: PhotoWithAnalysis, onClick: () -> Unit) {
     val photo = item.photo
     val analysis = item.analysis
     val model = imageModel(LocalAppServices.current.ui, photo)
-    Box(
+    HoverPreview(
+        photo,
         Modifier
             .aspectRatio(1f)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable(onClick = onClick),
+        groupId = analysis?.groupId,
+        groupSize = analysis?.groupSize ?: 1,
     ) {
         if (model == null) {
             Icon(
