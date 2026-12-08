@@ -21,7 +21,9 @@ import app.postbuddy.ui.PostBuddyRoot
 import app.postbuddy.ui.common.LocalAppServices
 import app.postbuddy.ui.theme.PostBuddyTheme
 
-fun main() {
+fun main(args: Array<String>) {
+    // Die App startet sich selbst ein zweites Mal als Rechenprozess für ONNX Runtime.
+    if (OrtProcess.SERVER_ARG in args) return OrtProcess.serve()
     DesktopPlatformUi.applyStoredLanguage()
     val services = DesktopServices(appVersion = System.getProperty("postbuddy.version") ?: "dev")
     application {

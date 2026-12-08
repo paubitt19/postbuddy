@@ -1,4 +1,0 @@
-run=4 sha=fc8c9560d1793db035f21dce242de9d52325d07d
-vision=success visioncheck=success photos=success
-tests=failure dmg=success release=success
-release_url=https://github.com/paubitt19/postbuddy/releases/tag/mac-dev-4
