@@ -1,0 +1,40 @@
+> Task :desktopApp:compileKotlin UP-TO-DATE
+> Task :desktopApp:compileJava NO-SOURCE
+> Task :desktopApp:classes UP-TO-DATE
+> Task :desktopApp:jar UP-TO-DATE
+> Task :shared:compileTestKotlinDesktop
+> Task :desktopApp:compileTestKotlin
+> Task :shared:compileDesktopTestJava NO-SOURCE
+> Task :desktopApp:compileTestJava NO-SOURCE
+> Task :desktopApp:testClasses
+> Task :shared:desktopTestProcessResources
+> Task :shared:processDesktopTestResources SKIPPED
+> Task :shared:desktopTestClasses
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+> Task :core:test
+> Task :shared:desktopTest
+libc++abi: terminating due to uncaught exception of type onnxruntime::OnnxRuntimeException: /Users/cloudtest/vss/_work/1/s/include/onnxruntime/core/common/logging/logging.h:412 static const Logger &onnxruntime::logging::LoggingManager::DefaultLogger() Attempt to use DefaultLogger but none has been registered.
+
+> Task :desktopApp:test FAILED
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/tests-1796692001038.json
+
+[Incubating] Problems report is available at: file:///Users/runner/work/postbuddy/postbuddy/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':desktopApp:test'.
+> Process 'Gradle Test Executor 3' finished with non-zero exit value 134
+  This problem might be caused by incorrect test process configuration.
+  For more on test execution, please refer to https://docs.gradle.org/8.14.3/userguide/java_testing.html#sec:test_execution in the Gradle documentation.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 46s
+30 actionable tasks: 12 executed, 18 up-to-date
