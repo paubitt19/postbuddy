@@ -1,9 +1,8 @@
-> Task :desktopApp:generateComposeResClass SKIPPED
-> Task :desktopApp:assembleMainResources
-> Task :desktopApp:processResources
-> Task :core:processResources NO-SOURCE
-> Task :desktopApp:createRuntimeImage
 > Task :desktopApp:prepareAppResources
+> Task :core:processResources NO-SOURCE
+> Task :desktopApp:slimJars
+> Task :desktopApp:slimLitertlm-jvm
+> Task :desktopApp:slimOnnxruntime
 > Task :desktopApp:unpackDefaultComposeDesktopJvmApplicationResources
 > Task :core:compileKotlin
 > Task :core:compileJava NO-SOURCE
@@ -27,15 +26,16 @@ w: file:///Users/runner/work/postbuddy/postbuddy/shared/src/desktopMain/kotlin/a
 > Task :desktopApp:compileJava NO-SOURCE
 > Task :desktopApp:classes
 > Task :desktopApp:jar
+
 > Task :desktopApp:createDistributable
 The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/app
 
 > Task :desktopApp:packageDmg
-The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/dmg/PostBuddy-1.0.5.dmg
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/dmg-1796695419992.json
+The distribution is written to /Users/runner/work/postbuddy/postbuddy/desktopApp/build/compose/binaries/main/dmg/PostBuddy-1.0.9.dmg
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/dmg-1796712220986.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/postbuddy/postbuddy/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 5m 54s
-25 actionable tasks: 25 executed
-309M	/Users/runner/work/_temp/PostBuddy.dmg
+BUILD SUCCESSFUL in 4m 37s
+28 actionable tasks: 28 executed
+173M	/Users/runner/work/_temp/PostBuddy.dmg
