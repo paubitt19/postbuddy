@@ -1,9 +1,9 @@
 Ereignis 1 angelegt: photos
-Analyse-Status: Idle nach 84 s
+Analyse-Status: Idle nach 126 s
 Fotos: 4
-- fruits.jpg: Zustand DONE, Technik 0.927127659320831, Gesichter 0, Augen zu 0, KI ok=1 GPU 9752 ms: Vibrant citrus fruits: orange, lime, lemon, kiwi | Nothing beats the taste of fresh, sun-ripened citrus. 🍊☀️ 
-- lena.jpg: Zustand DONE, Technik 0.999999940395355, Gesichter 1, Augen zu 0, KI ok=1 GPU 19845 ms: Woman with a hat and vibrant purple hair, close-up portrait. | Lost in a dreamy, sun-drenched moment. ☀️ Feeling this vibe today. 
+- fruits.jpg: Zustand DONE, Technik 0.927127659320831, Gesichter 0, Augen zu 0, KI ok=1 GPU 13640 ms: Vibrant citrus fruits: orange, lime, lemon, kiwi | Nothing beats the taste of fresh, sun-ripened citrus. 🍊☀️ 
+- lena.jpg: Zustand DONE, Technik 0.999999940395355, Gesichter 1, Augen zu 0, KI ok=1 GPU 27034 ms: Woman with a hat and vibrant purple hair, close-up portrait. | Lost in a dreamy, sun-drenched moment. ☀️ Feeling this vibe today. 
 - people_copy.heic: Zustand DONE, Technik 0.999999940395355, Gesichter 0, Augen zu 0, KI ok=null null null ms: null | null 
-- people.jpg: Zustand DONE, Technik 0.999999940395355, Gesichter 0, Augen zu 0, KI ok=1 GPU 8601 ms: Soccer player kicking a ball during a match | Pure energy on the pitch! Nothing beats the thrill of a big moment like this. ⚽️ 
+- people.jpg: Zustand DONE, Technik 0.999999940395355, Gesichter 0, Augen zu 0, KI ok=1 GPU 10317 ms: Soccer player kicking a ball during a match | Pure energy on the pitch! Nothing beats the thrill of a big moment like this. ⚽️ 
 Posts: 1
 - Post 1: Pure energy and sunshine vibes. | TikTok: Pure energy and good vibes ✨
