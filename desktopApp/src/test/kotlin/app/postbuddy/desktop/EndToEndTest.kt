@@ -44,12 +44,10 @@ class EndToEndTest {
 
         val eventId = services.eventCoordinator.onEventFolderPicked(photos!!.absolutePath)
         log("Ereignis $eventId angelegt: ${photos.name}")
-        withTimeout(60 * 60_000L) {
-            // Scan startet die Analyse; warten, bis beides durch ist.
-            while (count(services, "SELECT COUNT(*) FROM photos") == 0L && System.currentTimeMillis() - start < 60_000) delay(200)
-            delay(1_000)
+        withTimeout(45 * 60_000L) {
+            // Scan startet die Analyse: erst warten, bis sie läuft, dann bis sie fertig ist.
+            services.jobs.analysisState.first { it is AnalysisRunState.Running || it is AnalysisRunState.Failed }
             services.jobs.analysisState.first { it is AnalysisRunState.Idle || it is AnalysisRunState.Failed }
-            while (services.jobs.analysisState.value !is AnalysisRunState.Idle && services.jobs.analysisState.value !is AnalysisRunState.Failed) delay(500)
         }
         val state = services.jobs.analysisState.value
         log("Analyse-Status: $state nach ${(System.currentTimeMillis() - start) / 1000} s")

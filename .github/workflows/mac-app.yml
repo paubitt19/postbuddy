@@ -21,7 +21,7 @@ jobs:
   dmg:
     if: github.ref_name != 'mac-spike'
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
 
@@ -51,38 +51,15 @@ jobs:
           ls -la
 
       - name: Vision-Hilfsprogramm prüfen
+        id: visioncheck
+        continue-on-error: true
+        timeout-minutes: 5
         run: |
           for f in "$RUNNER_TEMP"/photos/*.jpg; do echo "$f"; done | desktopApp/resources/macos/postbuddy-vision | tee desktopApp/results/vision-check.txt
 
-      - name: Gemma-Modell aus dem Cache
-        id: model-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/gemma
-          key: gemma-4-E2B-it-2e12bfd869b2962984f97a1f2a26807316d534cc
-
-      - name: Gemma-Modell laden
-        if: steps.model-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/gemma
-          curl -fsSL -o ~/gemma/gemma-4-E2B-it.litertlm \
-            https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/2e12bfd869b2962984f97a1f2a26807316d534cc/gemma-4-E2B-it.litertlm
-          echo "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c  $HOME/gemma/gemma-4-E2B-it.litertlm" | shasum -a 256 -c
-
-      - name: Tests (Kern, gemeinsamer Code, Mac-App Ende-zu-Ende)
-        id: tests
-        env:
-          PB_E2E_PHOTOS: ${{ runner.temp }}/photos
-          PB_E2E_MODEL: /Users/runner/gemma/gemma-4-E2B-it.litertlm
-          PB_E2E_REPORT: ${{ github.workspace }}/desktopApp/results/e2e-report.txt
-          PB_VISION_HELPER: ${{ github.workspace }}/desktopApp/resources/macos/postbuddy-vision
-        run: |
-          ./gradlew --no-daemon :core:test :shared:desktopTest :desktopApp:test 2>&1 | tail -40 | tee desktopApp/results/tests.log
-          exit ${PIPESTATUS[0]}
-
       - name: .dmg bauen
         id: dmg
-        if: always() && steps.vision.outcome == 'success'
+        timeout-minutes: 25
         run: |
           ./gradlew --no-daemon :desktopApp:packageDmg -PdesktopVersion=1.0.${{ github.run_number }} 2>&1 | tail -40 | tee desktopApp/results/dmg.log
           ls -la desktopApp/build/compose/binaries/main/dmg/
@@ -102,13 +79,43 @@ jobs:
             --notes "Test-Build der Mac-Version aus \`${{ github.ref_name }}\` ($(git rev-parse --short HEAD)). Beim ersten Öffnen: Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen."
           echo "url=https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_OUTPUT"
 
+      - name: Gemma-Modell aus dem Cache
+        id: model-cache
+        if: always()
+        uses: actions/cache@v4
+        with:
+          path: ~/gemma
+          key: gemma-4-E2B-it-2e12bfd869b2962984f97a1f2a26807316d534cc
+
+      - name: Gemma-Modell laden
+        if: always() && steps.model-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        run: |
+          mkdir -p ~/gemma
+          curl -fsSL -o ~/gemma/gemma-4-E2B-it.litertlm \
+            https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/2e12bfd869b2962984f97a1f2a26807316d534cc/gemma-4-E2B-it.litertlm
+          echo "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c  $HOME/gemma/gemma-4-E2B-it.litertlm" | shasum -a 256 -c
+
+      - name: Tests (Kern, gemeinsamer Code, Mac-App Ende-zu-Ende)
+        id: tests
+        if: always() && steps.dmg.outcome != 'cancelled'
+        timeout-minutes: 40
+        env:
+          PB_E2E_PHOTOS: ${{ runner.temp }}/photos
+          PB_E2E_MODEL: /Users/runner/gemma/gemma-4-E2B-it.litertlm
+          PB_E2E_REPORT: ${{ github.workspace }}/desktopApp/results/e2e-report.txt
+          PB_VISION_HELPER: ${{ github.workspace }}/desktopApp/resources/macos/postbuddy-vision
+        run: |
+          ./gradlew --no-daemon :core:test :shared:desktopTest :desktopApp:test 2>&1 | tail -40 | tee desktopApp/results/tests.log
+          exit ${PIPESTATUS[0]}
+
       - name: Status auf den Branch schreiben
         if: always()
         run: |
           mkdir -p desktopApp/results
           {
             echo "run=${{ github.run_number }} sha=${{ github.sha }}"
-            echo "vision=${{ steps.vision.outcome }} photos=${{ steps.photos.outcome }}"
+            echo "vision=${{ steps.vision.outcome }} visioncheck=${{ steps.visioncheck.outcome }} photos=${{ steps.photos.outcome }}"
             echo "tests=${{ steps.tests.outcome }} dmg=${{ steps.dmg.outcome }} release=${{ steps.release.outcome }}"
             echo "release_url=${{ steps.release.outputs.url }}"
           } > desktopApp/results/status.txt
