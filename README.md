@@ -34,6 +34,7 @@ ca. 3 GB freier Speicher für das KI-Modell.
 - **Teilen:** Instagram und TikTok haben keine Mac-App. „Teilen“ legt die fertigen Bilder in
   `Bilder/PostBuddy/…` ab, öffnet den Ordner im Finder und kopiert die Texte in die
   Zwischenablage.
+- **Bedienung:** Maus über einem Foto zeigt es groß (bei Serien mit allen Bildern), Esc oder ⌘[ geht zurück, das Fenster merkt sich Größe und Vollbild.
 - **Augen-Test:** `bash desktopApp/tools/augen-test.sh <Ordner>` misst mit Apple Vision, wie weit
   die Augen auf eigenen Fotos offen sind (zum Kalibrieren; die Fotos bleiben auf dem Mac).
 
@@ -44,7 +45,8 @@ ca. 3 GB freier Speicher für das KI-Modell.
 | 1–6 | Android-App: Analyse, KI-Bewertung, Posts, Editor, TikTok, Lernen (aus dem Original) | ✅ |
 | M1 | Gemeinsamer Code (Kotlin Multiplatform): Datenbank, Analyse, KI, alle Screens | ✅ |
 | M2 | Mac-App mit Apple Vision, ONNX Runtime, HEIC/RAW, `.dmg` per GitHub Actions | ✅ |
-| M3 | Augen-Erkennung an echten Fotos kalibrieren, App-Icon, HEIC-Vorschaubilder | in Arbeit |
+| M3 | Augen-Erkennung kalibriert, App-Icon, HEIC/RAW-Vorschau vor der Analyse, Vollbild, Hover-Vorschau, Esc = zurück | ✅ |
+| M4 | Instagram-Stratege: Account auswerten, Vorschläge was und wann posten | geplant |
 
 Die CI (`.github/workflows/mac-app.yml`) baut die `.dmg` auf einem Mac, testet sie Ende-zu-Ende
 (Ordner → Analyse → Gemma → Posts) und veröffentlicht sie als Test-Release.
